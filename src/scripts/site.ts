@@ -1,5 +1,5 @@
 // Public site behaviour: the bubble menu overlay, bubble → page-header view transitions, the header (hide on scroll,
-// home logo hand-off), the floating Menu button and gentle scroll reveals. Astro's <ClientRouter /> swaps pages
+// home logo hand-off), and gentle scroll reveals. Astro's <ClientRouter /> swaps pages
 // without a reload, so per-page setup runs on every `astro:page-load` and cleans up after itself.
 
 type Cleanup = () => void;
@@ -61,10 +61,9 @@ function initMenu() {
   idle(() => menu.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => (img.loading = 'eager')), 3000);
 }
 
-/* ---------- Header + floating button ---------- */
+/* ---------- Header ---------- */
 function initHeader() {
   const header = document.querySelector<HTMLElement>('[data-site-header]');
-  const fab = document.querySelector<HTMLElement>('[data-fab]');
   if (!header) return;
 
   // Hide the header while scrolling down (more room on phones), bring it back on the way up.
@@ -85,21 +84,14 @@ function initHeader() {
   header.addEventListener('focusin', onFocus);
   cleanups.push(() => window.removeEventListener('scroll', onScroll));
 
-  // Home: the header logo appears once the big logo has scrolled away; the floating Menu button steps aside while
-  // the page's own bubbles are on screen.
+  // Home: the header logo appears once the big logo has scrolled away.
   const bigLogo = document.querySelector('[data-home-logo]');
-  const homeBubbles = document.querySelector('#bubbles');
   if (!('IntersectionObserver' in window)) return;
   if (bigLogo) {
     const io = new IntersectionObserver(([en]) => header.toggleAttribute('data-past-logo', !en.isIntersecting), {
       rootMargin: `-${header.offsetHeight}px 0px 0px 0px`,
     });
     io.observe(bigLogo);
-    cleanups.push(() => io.disconnect());
-  }
-  if (homeBubbles && fab) {
-    const io = new IntersectionObserver(([en]) => fab.toggleAttribute('data-away', en.isIntersecting), { threshold: 0.25 });
-    io.observe(homeBubbles);
     cleanups.push(() => io.disconnect());
   }
 }

@@ -1,6 +1,6 @@
 ---
-// The bubble menu overlay (opened from the floating Menu button on phones, or the header's Menu button) and the
-// floating button itself. Without JavaScript both buttons are plain links to the home page's bubbles.
+// The bubble menu overlay, opened from the header's Menu button. Without JavaScript that button is a plain link to the
+// home page's bubbles.
 import BubbleGrid from './BubbleGrid.astro';
 import Icon from './Icon.astro';
 import { url } from '../lib/content';
@@ -11,11 +11,6 @@ const { current } = Astro.props;
 const s = settings();
 const hint = page('home').menuHint;
 ---
-
-<a class="fab" href={`${url('/')}#bubbles`} data-menu-open data-fab aria-haspopup="dialog">
-  <span class="mini-bubbles" aria-hidden="true"><i></i><i></i><i></i></span>
-  Menu
-</a>
 
 <dialog class="menu" aria-label="Menu" data-menu>
   <div class="menu__inner">

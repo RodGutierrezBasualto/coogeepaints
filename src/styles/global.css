@@ -241,12 +241,20 @@ figure { margin: 0; }
   height: var(--header-h);
 }
 .site-header__logo { display: block; flex: none; transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
-.site-header__logo img { width: clamp(132px, 38vw, 176px); }
+.site-header__logo img { width: clamp(104px, 30vw, 176px); }
 .site-header__actions { display: flex; align-items: center; gap: 10px; }
-.site-header__menu { display: none; }
+.site-header__menu { gap: 8px; }
+/* Phones: logo + Menu + Book share one row, so the two buttons slim down a little */
+@media (max-width: 479px) {
+  .site-header__inner { gap: 8px; }
+  .site-header__actions { gap: 6px; }
+  .site-header__actions .btn--small { padding-inline: 14px; letter-spacing: 0.06em; }
+  .site-header__menu { gap: 6px; padding-inline: 12px; }
+  .site-header__menu .mini-bubbles { transform: scale(0.85); margin-inline: -2px; }
+}
+@media (max-width: 359px) { .site-header__menu .mini-bubbles { display: none; } }
 @media (min-width: 900px) {
   .site-header__logo img { width: 200px; }
-  .site-header__menu { display: inline-flex; }
 }
 /* Home: the big logo is on the page, so the header logo waits until it scrolls away (with JS only). */
 .js [data-page='home'] .site-header:not([data-past-logo]) .site-header__logo { opacity: 0; transform: translateY(-6px); pointer-events: none; }
@@ -263,25 +271,6 @@ figure { margin: 0; }
 .mini-bubbles i:nth-child(3) { background: var(--cream); animation-delay: -2s; }
 .btn .mini-bubbles i { border-color: currentColor; }
 @keyframes mini-bob { 50% { transform: translateY(-3px); } }
-
-/* ---------- Floating menu button (mobile) ---------- */
-.fab {
-  position: fixed; z-index: 45;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
-  view-transition-name: fab;
-  display: inline-flex; align-items: center; gap: 10px;
-  min-height: 58px; padding: 0 22px 0 16px; border: 0; border-radius: 999px;
-  background: var(--green); color: var(--cream);
-  font: 600 1.05rem/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
-  box-shadow: 0 10px 28px -10px rgb(0 57 52 / 0.75), 0 0 0 3px var(--offwhite);
-  transition: transform 0.4s var(--spring), opacity 0.3s;
-}
-.fab .mini-bubbles i { border-color: var(--cream); }
-.fab:hover { text-decoration: none; }
-.fab:active { transform: scale(0.92, 0.88); }
-.fab[data-away] { transform: translateY(140%) scale(0.6); opacity: 0; pointer-events: none; }
-@media (min-width: 900px) { .fab { display: none; } }
 
 /* ---------- Bubbles ---------- */
 .bubbles {
@@ -526,7 +515,7 @@ figure { margin: 0; }
 ::view-transition-group(page-head) { animation: none; }
 ::view-transition-old(page-head) { animation: 0.3s var(--ease) both vt-fade-out; }
 ::view-transition-new(page-head) { animation: 0.7s cubic-bezier(0.25, 0.8, 0.25, 1) both vt-circle; }
-::view-transition-group(site-header), ::view-transition-group(fab) { z-index: 5; }
+::view-transition-group(site-header) { z-index: 5; }
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-fade-in { from { opacity: 0; } }
 @keyframes vt-circle {
