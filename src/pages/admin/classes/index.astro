@@ -1,0 +1,66 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminIcon from '../../../components/admin/AdminIcon.astro';
+import { formatDate, formatTime, img, sydneyToday, url } from '../../../lib/content';
+import { publicUrl } from '../../../lib/site-url';
+import { allSessions } from '../../../lib/store';
+import type { Session } from '../../../data/types';
+
+const today = sydneyToday();
+const all = allSessions();
+const status = (s: Session) => (s.draft ? 'draft' : s.date >= today ? 'upcoming' : 'past');
+const upcoming = all.filter((s) => status(s) === 'upcoming');
+const drafts = all.filter((s) => status(s) === 'draft');
+const past = all.filter((s) => status(s) === 'past').reverse();
+const rows = [...upcoming, ...drafts, ...past];
+const counts = { upcoming: upcoming.length, past: past.length, draft: drafts.length, all: all.length };
+const latest = [...all].filter((s) => !s.draft).pop();
+const deleted = Astro.url.searchParams.get('deleted');
+const tabs = [['upcoming', 'Coming up'], ['past', 'Past'], ['draft', 'Drafts'], ['all', 'All']] as const;
+---
+
+<AdminLayout title="Tuesday classes" active="classes">
+  <div class="adm-head">
+    <h1>Tuesday classes</h1>
+    <span class="spacer"></span>
+    <a class="button button-primary" href={url(latest ? `/admin/classes/new/?copy=${latest.slug}&new=1` : '/admin/classes/new/')}><AdminIcon name="plus" /> Add next class</a>
+  </div>
+  <p class="adm-sub">Each class shows on the Tuesdays page until its day has passed, then joins the Past themes wall. To add a class, it’s easiest to <b>copy</b> a similar one and change the painting, date and booking link.</p>
+  {deleted && <div class="notice notice-success" role="status">{deleted === '1' ? 'Class deleted.' : `${deleted} classes deleted.`}</div>}
+
+  <div data-list="sessions" data-default-filter="upcoming">
+    <div class="tabs" role="group" aria-label="Show">
+      {tabs.map(([k, label]) => (
+        <button type="button" data-list-filter={k} aria-pressed={k === 'upcoming' ? 'true' : 'false'}>{label} <span class="count">{counts[k]}</span></button>
+      ))}
+    </div>
+    {all.length > 8 && <input class="search" type="search" placeholder="Search by painting…" aria-label="Search classes" data-list-search />}
+
+    <div class="rows">
+      {rows.map((s) => (
+        <article class="row-card" data-row data-slug={s.slug} data-status={status(s)} data-search={`${s.title} ${s.venue} ${s.date}`.toLowerCase()}>
+          {s.image ? <img class="row-card__img" src={img(s.image)} alt="" loading="lazy" /> : <span class="row-card__img row-card__img--empty"><AdminIcon name="photo" /></span>}
+          <div>
+            <a class="row-card__title" href={url(`/admin/classes/${s.slug}/`)}>{s.title}</a>
+            <div class="row-card__meta">{formatDate(s.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {formatTime(s.startTime)}{s.venue && ` · ${s.venue}`}</div>
+            <div class="row-card__badges">
+              {status(s) === 'draft' && <span class="badge badge--draft">Draft (hidden)</span>}
+              {status(s) === 'past' && <span class="badge badge--past">Past theme</span>}
+              {s.soldOut && <span class="badge badge--sold">Sold out</span>}
+              {s.kind === 'special' && <span class="badge badge--special">Special</span>}
+              {status(s) === 'upcoming' && !s.bookingUrl && !s.soldOut && <span class="badge badge--warn">No booking link</span>}
+            </div>
+          </div>
+          <div class="row-card__actions">
+            <a class="button button-small" href={url(`/admin/classes/${s.slug}/`)}><AdminIcon name="edit" size={18} /> Edit</a>
+            <a class="button button-small" href={url(`/admin/classes/new/?copy=${s.slug}`)}><AdminIcon name="copy" size={18} /> Copy</a>
+            <button class="button button-small button-danger" type="button" data-row-delete data-title={s.title} data-past={status(s) === 'past' ? '1' : undefined} aria-label={`Delete ${s.title}`}><AdminIcon name="trash" size={18} /></button>
+          </div>
+        </article>
+      ))}
+      <p class="empty" data-empty hidden>Nothing here yet.</p>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:18px">See them on the website: <a href={publicUrl('/tuesdays/')} target="_blank" rel="noopener">Tuesdays page ↗</a></p>
+</AdminLayout>

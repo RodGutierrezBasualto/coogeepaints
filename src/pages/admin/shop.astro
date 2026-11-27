@@ -1,0 +1,38 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminIcon from '../../components/admin/AdminIcon.astro';
+import { url } from '../../lib/content';
+import { publicUrl } from '../../lib/site-url';
+import { allProducts } from '../../lib/store';
+
+const statuses = [['available', 'For sale'], ['sold', 'Sold'], ['coming-soon', 'Coming soon']];
+const data = { kind: 'products', items: allProducts(), statuses, uploads: url('/uploads/') };
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<AdminLayout title="Little Paints shop" active="shop">
+  <div class="adm-head">
+    <h1>Little Paints shop</h1>
+    <span class="spacer"></span>
+    <a class="button button-small" href={publicUrl('/little-paints/')} target="_blank" rel="noopener"><AdminIcon name="external" size={18} /> View page</a>
+  </div>
+  <p class="adm-sub">Your paintings, illustrations and prints. While the shop is empty, the page says it’s coming soon. The wording is under <a href={url('/admin/pages/little-paints/')}>Pages → Little Paints page</a>.</p>
+  <div class="notice notice-error" role="alert" data-errors hidden></div>
+
+  <section class="card" id="add">
+    <div class="card__body">
+      <button class="button button-primary button-large button-block" type="button" data-add-product><AdminIcon name="plus" /> Add a painting</button>
+      <p class="hint"><b>Selling online:</b> paste a Stripe Payment Link in “Buy link” and the Buy button goes straight to checkout. Without one, the button sends you an enquiry instead.</p>
+    </div>
+  </section>
+
+  <div class="coll coll--grid" data-coll></div>
+  <p class="empty" data-coll-empty hidden>Nothing in the shop yet.</p>
+  <script type="application/json" data-coll-json set:html={json} />
+
+  <div class="savebar">
+    <span class="savebar__note" data-save-note>All saved.</span>
+    <button class="button button-primary" type="button" data-coll-save>Save</button>
+  </div>
+</AdminLayout>

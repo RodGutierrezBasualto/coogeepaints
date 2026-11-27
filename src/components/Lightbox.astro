@@ -1,0 +1,53 @@
+---
+// Full-screen viewer for photos, paintings and videos. Any link with data-lb-item opens it (see src/scripts/lightbox.ts);
+// without JavaScript those links simply open the photo or video itself.
+import Icon from './Icon.astro';
+---
+
+<dialog class="lightbox" data-lightbox aria-label="Photo viewer">
+  <div class="lightbox__inner">
+    <button class="icon-btn lightbox__close" type="button" data-lb-close aria-label="Close" autofocus><Icon name="close" /></button>
+    <div class="lightbox__stage" data-lb-stage></div>
+    <div class="lightbox__bar">
+      <button class="icon-btn" type="button" data-lb-prev aria-label="Previous"><Icon name="left" /></button>
+      <p class="lightbox__caption" data-lb-caption aria-live="polite"></p>
+      <button class="icon-btn" type="button" data-lb-next aria-label="Next"><Icon name="right" /></button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/lightbox';
+</script>
+
+<style is:global>
+  .lightbox {
+    width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0;
+    background: rgb(0 35 32 / 0.94); color: var(--cream);
+    overscroll-behavior: contain;
+  }
+  .lightbox::backdrop { background: transparent; }
+  .lightbox[open] { animation: menu-in 0.3s var(--ease) both; }
+  .lightbox__inner {
+    height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+    padding: max(64px, calc(env(safe-area-inset-top) + 56px)) 12px max(16px, env(safe-area-inset-bottom));
+  }
+  .lightbox__close { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 2; }
+  .lightbox .icon-btn { color: var(--cream); border-color: rgb(242 235 224 / 0.55); }
+  .lightbox .icon-btn:hover { background: rgb(242 235 224 / 0.1); }
+  .lightbox__stage { min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; touch-action: pan-y; }
+  .lightbox__stage > * { animation: lb-in 0.4s var(--spring) both; }
+  .lightbox__stage img, .lightbox__stage video {
+    max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;
+    border-radius: 10px; box-shadow: 0 30px 60px -30px #000;
+  }
+  .lightbox__frame { width: min(100%, 960px); aspect-ratio: 16 / 9; max-height: 100%; }
+  .lightbox__frame--tall { width: auto; height: 100%; aspect-ratio: 9 / 16; }
+  .lightbox__frame iframe { width: 100%; height: 100%; border: 0; border-radius: 10px; background: #000; }
+  .lightbox__link { display: grid; gap: 18px; justify-items: center; max-height: 100%; }
+  .lightbox__link img { max-height: 60vh; }
+  .lightbox__bar { display: grid; grid-template-columns: 48px 1fr 48px; gap: 12px; align-items: center; padding-top: 14px; }
+  .lightbox__caption { text-align: center; font-size: 0.98rem; line-height: 1.45; }
+  .lightbox__caption strong { display: block; font: 600 1.25rem/1.2 var(--font-ui); letter-spacing: 0.04em; }
+  @keyframes lb-in { from { opacity: 0; transform: scale(0.94); } }
+</style>

@@ -1,0 +1,23 @@
+---
+// Site header: logo + "Book" (the next bookable Tuesday on Eventbrite). On wide screens a "Menu" button opens the
+// bubble menu; on phones the floating Menu button does (thumb reach).
+import { url } from '../lib/content';
+import { bookUrl } from './helpers';
+---
+
+<header class="site-header" data-site-header>
+  <div class="wrap site-header__inner">
+    <a class="site-header__logo" href={url('/')} data-astro-prefetch>
+      <img src={url('img/logo-horizontal.webp')} width="640" height="184" alt="Coogee Paints home" />
+    </a>
+    <div class="site-header__actions">
+      <a class="btn btn--ghost btn--small site-header__menu" href={`${url('/')}#bubbles`} data-menu-open aria-haspopup="dialog">
+        <span class="mini-bubbles" aria-hidden="true"><i></i><i></i><i></i></span>
+        Menu
+      </a>
+      <a class="btn btn--small" href={bookUrl()} target="_blank" rel="noopener">
+        Book<span class="sr-only"> the next class on Eventbrite (opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+</header>

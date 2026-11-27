@@ -1,0 +1,60 @@
+# Publishes the public website to GitHub Pages.
+# Runs on every push to main (including admin saves, which are commits), every night just after midnight in Sydney
+# (so finished Tuesday classes move to "past themes", because "upcoming" is worked out at build time), and on demand.
+# Preview: https://rodgutierrezbasualto.github.io/coogeepaints/ . When coogeepaints.com points here, set
+# SITE_URL=https://coogeepaints.com and BASE_PATH=/ below and add the CNAME line.
+name: Publish website
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '20 14 * * *' # 00:20 Sydney in daylight saving, 01:20 otherwise
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  SITE_URL: https://rodgutierrezbasualto.github.io
+  BASE_PATH: /coogeepaints/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Prepare static files
+        run: |
+          # Server code stays on Cloudflare; it must not be published here.
+          rm -rf dist/_worker.js dist/_routes.json dist/_headers dist/.assetsignore
+          # With a base path the Cloudflare adapter writes the static files into dist/<base>/ (e.g. dist/coogeepaints/);
+          # with base "/" they stay in dist/. Publish whichever holds the site.
+          DIR="dist${BASE_PATH%/}"
+          [ -f "$DIR/index.html" ] || DIR=dist
+          echo "PAGES_DIR=$DIR" >> "$GITHUB_ENV"
+          # echo "coogeepaints.com" > "$DIR/CNAME"   # (when the domain is connected)
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.PAGES_DIR }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

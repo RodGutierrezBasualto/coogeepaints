@@ -1,0 +1,116 @@
+---
+// Frame for every admin screen: top bar, menu (bottom tabs on a phone, a sidebar on a computer), shared dialogs.
+import AdminIcon from '../components/admin/AdminIcon.astro';
+import { url } from '../lib/content';
+import { publicUrl } from '../lib/site-url';
+import { getBackend } from '../lib/storage';
+import '../components/admin/admin.css';
+
+interface Props {
+  title: string;
+  active?: 'start' | 'classes' | 'cheers' | 'shop' | 'pages';
+}
+const { title, active } = Astro.props;
+const nav = [
+  { key: 'start', label: 'Start', href: url('/admin/'), icon: 'start' },
+  { key: 'classes', label: 'Classes', href: url('/admin/classes/'), icon: 'classes' },
+  { key: 'cheers', label: 'Cheers', href: url('/admin/cheers/'), icon: 'cheers' },
+  { key: 'shop', label: 'Shop', href: url('/admin/shop/'), icon: 'shop' },
+  { key: 'pages', label: 'Pages', href: url('/admin/pages/'), icon: 'pages' },
+] as const;
+const local = getBackend().kind === 'local';
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#003934" />
+    <meta name="apple-mobile-web-app-title" content="Coogee Admin" />
+    <title>{title} · Coogee Paints admin</title>
+    <link rel="icon" href={url('/brand/logo-mark.png')} type="image/png" />
+    <link rel="apple-touch-icon" href={url('/brand/logo-mark.png')} />
+  </head>
+  <body class="admin" data-base={url('/')}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="adm-top">
+      <a class="adm-brand" href={url('/admin/')} aria-label="Admin start">
+        <img src={url('/brand/logo-horizontal-cream.png')} alt="Coogee Paints" width="180" height="48" />
+      </a>
+      <span class="adm-top__spacer"></span>
+      <a class="adm-top__link" href={publicUrl('/')} target="_blank" rel="noopener"><AdminIcon name="external" size={18} /><span>Website</span></a>
+      <form method="post" action={url('/api/admin/logout')}>
+        <button class="adm-top__link" type="submit"><AdminIcon name="logout" size={18} /><span>Log out</span></button>
+      </form>
+    </header>
+
+    <nav class="adm-nav" aria-label="Admin">
+      <ul role="list">
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={active === n.key ? 'page' : undefined}><AdminIcon name={n.icon} size={22} /><span>{n.label}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <main class="adm-main" id="main">
+      {local && <p class="adm-local">Practice mode on this computer: saves go to the <b>content</b> folder, not the live website.</p>}
+      <slot />
+    </main>
+
+    <!-- Shared: "are you sure?" -->
+    <dialog class="adm-dialog" data-confirm>
+      <form method="dialog">
+        <h2 data-confirm-title>Are you sure?</h2>
+        <p data-confirm-text></p>
+        <div class="adm-dialog__actions">
+          <button class="button" value="cancel">Cancel</button>
+          <button class="button button-danger" value="ok" data-confirm-ok>Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Shared: photo cropper -->
+    <dialog class="adm-dialog adm-cropper" data-cropper aria-labelledby="cropper-title">
+      <div class="adm-cropper__head">
+        <h2 id="cropper-title">Crop your photo</h2>
+        <p>Drag to move it. Pinch, or use the slider, to zoom.</p>
+      </div>
+      <div class="shape-chips" role="group" aria-label="Shape" data-crop-shapes hidden>
+        <button type="button" data-shape="original" aria-pressed="true">As is</button>
+        <button type="button" data-shape="0.8" aria-pressed="false">Portrait</button>
+        <button type="button" data-shape="1" aria-pressed="false">Square</button>
+        <button type="button" data-shape="1.5" aria-pressed="false">Landscape</button>
+      </div>
+      <div class="adm-cropper__frame" data-crop-frame>
+        <div class="adm-cropper__stage" data-crop-stage><canvas data-crop-canvas></canvas></div>
+      </div>
+      <div class="adm-cropper__controls">
+        <label>Zoom <input type="range" min="1" max="4" step="0.01" value="1" data-crop-zoom /></label>
+        <span class="adm-cropper__info" data-crop-info></span>
+      </div>
+      <p class="adm-cropper__warn" data-crop-warn hidden></p>
+      <div class="adm-dialog__actions">
+        <button class="button" type="button" data-crop-cancel>Cancel</button>
+        <button class="button button-primary" type="button" data-crop-ok>Use this photo</button>
+      </div>
+    </dialog>
+
+    <!-- Shared: choose from the photos already on the website -->
+    <dialog class="adm-dialog adm-library" data-library aria-labelledby="library-title">
+      <div class="adm-library__head">
+        <h2 id="library-title">Choose from my photos</h2>
+        <button class="button" type="button" data-library-close>Close</button>
+      </div>
+      <p class="hint" data-library-status>Loading your photos…</p>
+      <div class="library-grid" data-library-grid></div>
+    </dialog>
+
+    <div class="adm-toast" role="status" aria-live="polite" data-toast></div>
+
+    <script>
+      import '../scripts/admin';
+    </script>
+  </body>
+</html>

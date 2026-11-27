@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BubbleGrid from '../components/BubbleGrid.astro';
+import { url } from '../lib/content';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="section lost">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <p class="script lost__oops">Oops!</p>
+        <h1 class="h-section">This bubble has popped</h1>
+        <p class="lead">The page you were looking for isn’t here any more. Pick another bubble, or head back home.</p>
+        <a class="btn" href={url('/')}>Back to home</a>
+      </div>
+      <nav aria-label="Main">
+        <BubbleGrid vt wide eager />
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost__oops { font-size: clamp(3.4rem, 14vw, 5rem); color: var(--blush-deep); }
+</style>

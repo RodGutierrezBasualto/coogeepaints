@@ -1,0 +1,38 @@
+---
+// The home page painting: Coogee beach painted live in brush strokes (src/scripts/painted-hero.js). The script is only
+// downloaded on pages that have the painting, and the painting starts once it's near the screen. Until then (or
+// without JavaScript) the frame shows soft sky-and-sea bands.
+---
+
+<figure class="painting">
+  <div class="painting__frame">
+    <painted-hero></painted-hero>
+  </div>
+</figure>
+
+<script>
+  // Load the painting's code only when a page has one (ClientRouter: runs on every page view).
+  document.addEventListener('astro:page-load', () => {
+    if (document.querySelector('painted-hero')) import('../scripts/painted-hero.js');
+  });
+</script>
+
+<style>
+  .painting { position: relative; }
+  .painting__frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    max-height: 72svh;
+    margin-inline: auto;
+    border-radius: 26px;
+    overflow: hidden;
+    /* the waiting state: sky, horizon, sea */
+    background: linear-gradient(#bfe2ec 0%, #f4edc8 58%, #8fd0dd 66%, #56b6d2 100%);
+    box-shadow: 0 0 0 8px var(--offwhite), 0 0 0 9.5px var(--line), 0 30px 50px -28px rgb(0 57 52 / 0.55);
+    isolation: isolate;
+  }
+  .painting__frame :global(painted-hero) { position: absolute !important; inset: 0; touch-action: pan-y; }
+  @media (min-width: 900px) {
+    .painting__frame { aspect-ratio: 5 / 6; max-height: min(78vh, 720px); }
+  }
+</style>

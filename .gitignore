@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.DS_Store
+.env
+.dev.vars
+*.tmp
+# generated from content/uploads at build time
+public/uploads/
+source/
+# Tonya's original brand files and reference folders stay local (large, and only the coded painting is reused)
+/Brand Guidelines*
+/REFERENCE PAINTS*
+/WhatsApp Image*
+/tonya.png

@@ -1,0 +1,83 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminIcon from '../../components/admin/AdminIcon.astro';
+import ImagePicker from '../../components/admin/ImagePicker.astro';
+import { url } from '../../lib/content';
+import { publicUrl } from '../../lib/site-url';
+import { allGallery } from '../../lib/store';
+
+const tags = [['class', 'Tuesday class'], ['private', 'Private event'], ['collab', 'Collaboration'], ['special', 'Special event']];
+const data = { kind: 'gallery', items: allGallery(), tags, uploads: url('/uploads/') };
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<AdminLayout title="Cheers gallery" active="cheers">
+  <div class="adm-head">
+    <h1>Cheers gallery</h1>
+    <span class="spacer"></span>
+    <a class="button button-small" href={publicUrl('/cheers/')} target="_blank" rel="noopener"><AdminIcon name="external" size={18} /> View page</a>
+  </div>
+  <p class="adm-sub">Photos and videos from classes, private parties and collaborations. New ones go to the top; use the arrows to change the order. The venues and wording are under <a href={url('/admin/pages/cheers/')}>Pages → Cheers page</a>.</p>
+  <div class="notice notice-error" role="alert" data-errors hidden></div>
+
+  <section class="card" id="add">
+    <h2>Add to the gallery</h2>
+    <div class="card__body">
+      <div class="field">
+        <label for="add-tag">These are from a…</label>
+        <select id="add-tag" data-add-tag>{tags.map(([v, l]) => <option value={v}>{l}</option>)}</select>
+      </div>
+      <div class="add-bar">
+        <button class="button button-primary button-large" type="button" data-add-photos><AdminIcon name="photo" /> Add photos</button>
+        <button class="button button-large" type="button" data-add-video><AdminIcon name="video" /> Add a video</button>
+      </div>
+      <input type="file" accept="image/*" multiple hidden data-add-photos-file />
+      <p class="progress" data-progress aria-live="polite" hidden></p>
+      <p class="hint">Pick as many photos as you like. They’re made smaller automatically and go straight onto the website. Add captions afterwards if you like.</p>
+    </div>
+  </section>
+
+  <div class="coll coll--grid" data-coll></div>
+  <p class="empty" data-coll-empty hidden>No photos yet. Add some above!</p>
+  <script type="application/json" data-coll-json set:html={json} />
+
+  <div class="savebar">
+    <span class="savebar__note" data-save-note>All saved.</span>
+    <button class="button button-primary" type="button" data-coll-save>Save</button>
+  </div>
+
+  <dialog class="adm-dialog" data-video-dialog aria-labelledby="video-title">
+    <form method="dialog" data-video-form novalidate>
+      <h2 id="video-title">Add a video</h2>
+      <div class="seg" role="radiogroup" aria-label="Where is the video?">
+        <label><input type="radio" name="videoSource" value="file" checked /> From my phone</label>
+        <label><input type="radio" name="videoSource" value="link" /> YouTube or Instagram link</label>
+      </div>
+      <div class="field" style="margin-top:14px" data-src-file>
+        <button class="button" type="button" data-video-choose><AdminIcon name="video" /> Choose a video</button>
+        <input type="file" accept="video/mp4,.mp4" hidden data-video-file />
+        <span class="hint" data-video-file-note>An MP4 up to 25 MB (about 20–30 seconds from a phone). For longer videos, post them on Instagram or YouTube and use a link instead.</span>
+      </div>
+      <div class="field" style="margin-top:14px" data-src-link hidden>
+        <label for="video-url">Paste the link</label>
+        <input id="video-url" type="url" inputmode="url" placeholder="https://www.instagram.com/reel/…" autocapitalize="none" autocorrect="off" spellcheck="false" data-video-url />
+        <span class="hint">On Instagram or YouTube tap Share, then Copy link.</span>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <span class="label">Cover photo</span>
+        <span class="hint" data-poster-hint>Shown before the video plays. For phone videos, one is taken from the video for you.</span>
+        <div data-video-poster><ImagePicker name="videoPoster" kind="poster" ratio="free" /></div>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label for="video-caption">Caption <small>(optional)</small></label>
+        <input id="video-caption" type="text" maxlength="200" data-video-caption />
+      </div>
+      <p class="progress" data-video-status aria-live="polite" hidden></p>
+      <div class="adm-dialog__actions">
+        <button class="button" value="cancel" formnovalidate>Cancel</button>
+        <button class="button button-primary" type="button" data-video-add>Add video</button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>

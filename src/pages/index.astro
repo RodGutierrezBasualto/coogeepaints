@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BubbleGrid from '../components/BubbleGrid.astro';
+import PaintedHero from '../components/PaintedHero.astro';
+import SessionCard from '../components/SessionCard.astro';
+import Icon from '../components/Icon.astro';
+import { getGallery, img, url } from '../lib/content';
+import { bookUrl, businessLd, clean, daysUntil, eventLd, imgSize, page, settings, upcoming } from '../components/helpers';
+
+const home = page('home');
+const s = settings();
+const sessions = upcoming();
+const next = sessions[0];
+// "This Tuesday" only when it really is this week; otherwise a neutral heading.
+const nextHeading = next && daysUntil(next.date) <= 7 ? home.next.heading : 'Coming up';
+const photos = clean(getGallery()).filter((g) => g.type === 'photo').slice(0, 2);
+const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => eventLd(x, Astro.site))];
+---
+
+<BaseLayout pageId="home" jsonLd={jsonLd}>
+  <!-- Hero: logo, the painting, what Coogee Paints is -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__head">
+        <img class="hero__logo" src={url('img/logo-primary.webp')} width="560" height="369" alt="Coogee Paints" fetchpriority="high" data-home-logo />
+        <p class="kicker">{home.hero.kicker}</p>
+        <h1 class="hero__title">{home.hero.title}</h1>
+      </div>
+      <div class="hero__art">
+        <PaintedHero />
+      </div>
+      <div class="hero__text">
+        <p class="lead">{home.hero.text}</p>
+        <div class="btn-row">
+          <a class="btn btn--big" href={bookUrl()} target="_blank" rel="noopener">
+            <Icon name="ticket" />Book a class<span class="sr-only"> on Eventbrite (opens in a new tab)</span>
+          </a>
+          <a class="btn btn--ghost" href="#bubbles">
+            <span class="mini-bubbles" aria-hidden="true"><i></i><i></i><i></i></span>{home.menuHint || 'Explore'}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The next class -->
+  <section class="section section--tight" aria-labelledby="next-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="next-title" class="h-section">{next ? nextHeading : 'Next class'}</h2>
+      </div>
+      {next ? (
+        <SessionCard session={next} eager>
+          <a class="text-link" href={url('/tuesdays/')}>All dates</a>
+        </SessionCard>
+      ) : (
+        <div class="card card--cream stack">
+          <p class="lead">{home.next.empty}</p>
+          <a class="btn" href={s.instagram} target="_blank" rel="noopener"><Icon name="instagram" />Follow {s.instagramHandle}</a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- The bubble menu -->
+  <section id="bubbles" class="section home-bubbles" aria-labelledby="bubbles-title">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <h2 id="bubbles-title" class="script home-bubbles__hint">{home.menuHint || 'Explore'}</h2>
+      </div>
+      <nav aria-label="Main">
+        <BubbleGrid vt wide />
+      </nav>
+    </div>
+  </section>
+
+  <!-- A short intro -->
+  <section class="section section--cream intro" aria-labelledby="intro-title">
+    <div class="wrap intro__grid">
+      <div class="intro__text stack" data-reveal>
+        <h2 id="intro-title" class="h-section">{home.intro.heading}</h2>
+        <svg class="brush-line" viewBox="0 0 92 10" aria-hidden="true"><path d="M2 6.5C20 3 38 2.5 56 4.5S82 7.5 90 4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" /></svg>
+        <p class="lead">{home.intro.text}</p>
+        <div class="btn-row" style="--space:1.6rem">
+          <a class="btn" href={url('/about/')}>Meet Tonya</a>
+          <a class="btn btn--ghost" href={url('/private-events/')}>Private events</a>
+        </div>
+      </div>
+      {photos.length > 0 && (
+        <div class="intro__photos" data-reveal>
+          {photos.map((p) => {
+            const size = imgSize(p.image);
+            return <img src={img(p.image)} alt={p.imageAlt} width={size.width} height={size.height} loading="lazy" decoding="async" />;
+          })}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { padding-block: 8px clamp(40px, 7vw, 88px); }
+  .hero__grid {
+    display: grid;
+    gap: 22px;
+    grid-template-areas: 'head' 'art' 'text';
+  }
+  .hero__head { grid-area: head; display: grid; justify-items: center; text-align: center; gap: 12px; }
+  .hero__logo { width: min(62vw, 300px); }
+  .hero__head .kicker { color: var(--muted); }
+  .hero__title { font-size: clamp(1.7rem, 7vw, 3.1rem); text-transform: uppercase; letter-spacing: 0.03em; max-width: 16ch; }
+  .hero__art { grid-area: art; padding: 9px; }
+  .hero__text { grid-area: text; display: grid; gap: 22px; justify-items: center; text-align: center; padding-top: 6px; }
+  .hero__text .lead { max-width: 34rem; }
+  .hero__text .btn-row { justify-content: center; }
+  @media (max-height: 700px) and (max-width: 899px) {
+    .hero__logo { width: min(50vw, 200px); }
+    .hero__title { font-size: 1.6rem; }
+  }
+  @media (min-width: 900px) {
+    .hero { padding-top: 12px; }
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: 'head art' 'text art';
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(40px, 6vw, 88px);
+      row-gap: 22px;
+      align-items: center;
+    }
+    .hero__head, .hero__text { justify-items: start; text-align: left; }
+    .hero__text .btn-row { justify-content: flex-start; }
+    .hero__head { align-self: end; }
+    .hero__text { align-self: start; }
+    .hero__logo { width: clamp(220px, 22vw, 330px); margin-left: -8px; }
+    .hero__title { font-size: clamp(1.8rem, 3vw, 2.8rem); }
+    .hero__art :global(.painting__frame) { max-height: max(440px, calc(100svh - var(--header-h) - 56px)); }
+  }
+
+  .home-bubbles { background: radial-gradient(120% 80% at 50% 0%, var(--cream) 0%, var(--offwhite) 70%); }
+  .home-bubbles__hint { font-size: clamp(2.6rem, 10vw, 4rem); color: var(--green); }
+
+  .intro__grid { display: grid; gap: 40px; align-items: center; }
+  .intro__text .h-section { max-width: 14ch; }
+  .intro__photos { position: relative; min-height: 300px; display: grid; }
+  .intro__photos img {
+    width: 78%; aspect-ratio: 3 / 2; object-fit: cover;
+    border: 8px solid #fff; border-radius: 6px;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.06), 0 20px 34px -18px rgb(0 57 52 / 0.5);
+  }
+  .intro__photos img:first-child { transform: rotate(-3deg); }
+  .intro__photos img:nth-child(2) { justify-self: end; margin-top: -18%; transform: rotate(2.5deg); }
+  @media (min-width: 900px) {
+    .intro__grid { grid-template-columns: 1fr 1fr; gap: 72px; }
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import { img, url } from '../lib/content';
+import { bookUrl, imgSize, page } from '../components/helpers';
+
+const a = page('about');
+const portrait = a.portrait.image ? imgSize(a.portrait.image) : {};
+const tints = ['var(--blush)', 'var(--sage)', 'var(--khaki-light)', 'var(--cream)'];
+---
+
+<BaseLayout title="About Tonya" section="about" description={a.story.paragraphs[0] || a.header.lead} image={a.portrait.image ? img(a.portrait.image) : undefined}>
+  <PageHead section="about" title={a.header.title} lead={a.header.lead} leadScript />
+
+  <!-- Tonya and her story -->
+  <section class="section" aria-label="Tonya’s story">
+    <div class="wrap story">
+      {a.portrait.image && (
+        <figure class="story__portrait" data-reveal>
+          <img src={img(a.portrait.image)} alt={a.portrait.imageAlt} width={portrait.width} height={portrait.height} loading="eager" decoding="async" />
+        </figure>
+      )}
+      <div class="story__text prose lead" data-reveal style="--reveal-delay:90ms">
+        {a.story.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- How it started -->
+  {a.origin.paragraphs.length > 0 && (
+    <section class="section section--cream" aria-labelledby="origin-title">
+      <div class="wrap--narrow origin" data-reveal>
+        <h2 id="origin-title" class="h-section">{a.origin.heading}</h2>
+        <svg class="brush-line" viewBox="0 0 92 10" aria-hidden="true"><path d="M2 6.5C20 3 38 2.5 56 4.5S82 7.5 90 4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" /></svg>
+        <div class="prose lead">{a.origin.paragraphs.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </section>
+  )}
+
+  <!-- Values -->
+  {a.values.items.length > 0 && (
+    <section class="section" aria-labelledby="values-title">
+      <div class="wrap">
+        <div class="section-head section-head--center">
+          <h2 id="values-title" class="h-section">What it’s about</h2>
+        </div>
+        <ul class="values" role="list">
+          {a.values.items.map((v, i) => (
+            <li class="value" data-reveal style={`--tint:${tints[i % tints.length]};--reveal-delay:${i * 80}ms`}>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- Sign-off -->
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="signoff" data-reveal>
+        {a.signoff && <p class="signoff__text">{a.signoff}</p>}
+        <p class="signoff__name script" aria-hidden="true">Tonya x</p>
+        <div class="btn-row">
+          <a class="btn btn--big" href={url('/tuesdays/')}><Icon name="calendar" />See Tuesday classes</a>
+          <a class="btn btn--ghost" href={bookUrl()} target="_blank" rel="noopener">Book now<span class="sr-only"> on Eventbrite (opens in a new tab)</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .story { display: grid; gap: clamp(32px, 6vw, 72px); align-items: center; }
+  .story__portrait {
+    justify-self: center; width: min(86vw, 440px);
+    padding: 10px; background: var(--offwhite);
+    border-radius: 999px 999px 28px 28px; border: 2px solid var(--green);
+    box-shadow: var(--shadow);
+    transform: rotate(-1.5deg);
+  }
+  .story__portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 999px 999px 20px 20px; }
+  @media (min-width: 900px) { .story { grid-template-columns: 0.85fr 1.15fr; } }
+
+  .origin { display: grid; gap: 14px; }
+
+  .values { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3vw, 28px); }
+  @media (min-width: 900px) { .values { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* Values as painted pebbles on phones, round bubbles on wide screens */
+  .value {
+    display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center;
+    padding: 30px 22px;
+    border-radius: 48% 52% 44% 56% / 46% 42% 58% 54%;
+    background: var(--tint);
+    box-shadow: inset 0 0 0 6px var(--tint), inset 0 0 0 8px rgb(0 57 52 / 0.55);
+  }
+  .value:nth-child(even) { border-radius: 55% 45% 52% 48% / 52% 58% 42% 48%; }
+  .value h3 { font-size: clamp(1.05rem, 4.4vw, 1.45rem); text-transform: uppercase; letter-spacing: 0.04em; }
+  .value p { font-size: clamp(0.86rem, 3.2vw, 0.98rem); line-height: 1.45; }
+  @media (min-width: 900px) {
+    .value, .value:nth-child(even) { aspect-ratio: 1; padding: 13%; border-radius: 50%; }
+  }
+
+  .signoff { display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 40rem; margin-inline: auto; }
+  .signoff__text { font-size: clamp(1.1rem, 3vw, 1.3rem); }
+  .signoff__name { font-size: clamp(3rem, 12vw, 4.4rem); margin-bottom: 8px; }
+</style>

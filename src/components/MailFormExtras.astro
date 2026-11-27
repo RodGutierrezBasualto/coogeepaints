@@ -1,0 +1,30 @@
+---
+// Pieces shared by the Private Events and Contact forms: the "your email is ready" panel (shown after a valid submit,
+// right after the form) and the form script. See src/scripts/mail-form.ts.
+import Icon from './Icon.astro';
+import { settings } from './helpers';
+
+const s = settings();
+---
+
+<div class="form-success" data-form-success hidden>
+  <p class="script" tabindex="-1">Nearly there!</p>
+  <p>Your email app should now be open with everything filled in. Just press send and I’ll get back to you soon.</p>
+  <p>
+    Nothing opened? Email me at <a href={`mailto:${s.email}`}>{s.email}</a> or send a DM on Instagram.
+  </p>
+  <div class="btn-row">
+    <button type="button" class="btn btn--small" data-form-reopen><Icon name="mail" />Open my email again</button>
+    <button type="button" class="btn btn--small btn--ghost" data-copy={s.email}><Icon name="copy" /><span data-copy-label>Copy email address</span></button>
+    <a class="btn btn--small btn--ghost" href={s.instagram} target="_blank" rel="noopener"><Icon name="instagram" />DM {s.instagramHandle}</a>
+  </div>
+  <button type="button" class="text-link link-button" data-form-edit>Edit my message</button>
+</div>
+
+<script>
+  import '../scripts/mail-form';
+</script>
+
+<style>
+  .link-button { background: none; border: 0; padding: 4px 0; color: inherit; cursor: pointer; }
+</style>

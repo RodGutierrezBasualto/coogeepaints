@@ -1,0 +1,153 @@
+---
+// The admin "edit page" screen: one card per section, drawn from a page definition (src/data/admin-pages.ts).
+// Field names are dotted paths ("hero.title", "faq.items.2.q"); src/scripts/admin.ts turns them back into the
+// page's content and saves it to /api/admin/page/<name>.
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminIcon from './AdminIcon.astro';
+import ImagePicker from './ImagePicker.astro';
+import { url } from '../../lib/content';
+import { publicUrl } from '../../lib/site-url';
+import type { PageDef } from './page-fields';
+
+interface Props { def: PageDef; data: unknown; todo: number }
+const { def, data, todo } = Astro.props;
+const saved = Astro.url.searchParams.has('saved');
+
+const get = (path: string): unknown => path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), data);
+const text = (path: string) => String(get(path) ?? '');
+const arr = (path: string) => (Array.isArray(get(path)) ? (get(path) as unknown[]) : []);
+const strings = (path: string) => arr(path).map(String);
+const objects = (path: string) => arr(path) as Record<string, unknown>[];
+const spare = (n: number, extra: number) => Math.min(30, n + extra);
+const id = (path: string) => `f-${path.replace(/\./g, '-')}`;
+const a = (word: string) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
+---
+
+<AdminLayout title={def.title} active="pages">
+  <a class="back" href={url('/admin/pages/')}>← All pages</a>
+  <div class="adm-head">
+    <h1>{def.title}</h1>
+    <span class="spacer"></span>
+    <a class="button button-small" href={publicUrl(def.viewPath)} target="_blank" rel="noopener"><AdminIcon name="external" size={18} /> View page</a>
+  </div>
+  <p class="adm-sub">{def.intro}</p>
+
+  {saved && <div class="notice notice-success" role="status">Saved! The website will show the changes in about a minute.</div>}
+  {todo > 0 && (
+    <div class="notice notice-warn">
+      <b>{todo === 1 ? '1 thing to check' : `${todo} things to check`}</b> on this page: they’re highlighted in yellow.
+      Replace the words <b>TO CONFIRM</b> (and the note after them) with the real details. Until then, the website hides those bits.
+    </div>
+  )}
+  <div class="notice notice-error" role="alert" data-errors hidden></div>
+
+  <form class="editor" data-editor={`page/${def.name}`} data-nested data-name-hint={def.name} novalidate>
+    <div class="editor__main">
+      {def.sections.map((sec) => (
+        <section class="card">
+          <h2>{sec.title}</h2>
+          <div class="card__body">
+            {sec.intro && <p class="card__intro">{sec.intro}</p>}
+            <div class="fields">
+              {sec.fields.map((f) => {
+                if (f.type === 'note') return <p class="hint">{f.text}</p>;
+                if (f.type === 'text' || f.type === 'textarea') return (
+                  <div class:list={['field', f.width]} data-field>
+                    <label for={id(f.path)}>{f.label}</label>
+                    {f.type === 'textarea'
+                      ? <textarea id={id(f.path)} name={f.path} rows="3" placeholder={f.placeholder}>{text(f.path)}</textarea>
+                      : <input id={id(f.path)} name={f.path} type="text" value={text(f.path)} placeholder={f.placeholder} />}
+                    {f.hint && <span class="hint">{f.hint}</span>}
+                  </div>
+                );
+                if (f.type === 'paragraphs') return (
+                  <div class="field" data-field>
+                    <label for={id(f.path)}>{f.label}</label>
+                    <textarea id={id(f.path)} name={f.path} rows="10">{strings(f.path).join('\n\n')}</textarea>
+                    <span class="hint">{f.hint ?? 'Leave an empty line between paragraphs.'}</span>
+                  </div>
+                );
+                if (f.type === 'photo') return (
+                  <div class="field" data-field>
+                    <span class="label">{f.label}</span>
+                    <ImagePicker name={f.path} value={text(f.path)} alt={text(f.altPath)} altName={f.altPath} label={f.label} ratio={f.ratio} kind="portrait" altPlaceholder="e.g. Tonya smiling on Coogee Beach" />
+                    {f.hint && <span class="hint">{f.hint}</span>}
+                  </div>
+                );
+                if (f.type === 'lines') {
+                  const items = strings(f.path);
+                  return (
+                    <div class="field">
+                      <span class="label">{f.label}</span>
+                      <div class="list-rows" data-list-items={f.path}>
+                        {Array.from({ length: spare(items.length, 8) }, (_, i) => (
+                          <div class="list-row list-row--compact" data-list-row data-field hidden={i >= items.length}>
+                            <span class="list-n" aria-hidden="true"></span>
+                            <input class="control" type="text" name={`${f.path}.${i}`} value={items[i] ?? ''} placeholder={f.placeholder} aria-label={f.itemLabel} />
+                            <button class="icon-btn icon-btn--danger" type="button" data-list-remove aria-label={`Remove this ${f.itemLabel.toLowerCase()}`}><AdminIcon name="trash" size={18} /></button>
+                          </div>
+                        ))}
+                      </div>
+                      <button class="button button-small list-add" type="button" data-list-add>+ Add {a(f.itemLabel)} {f.itemLabel.toLowerCase()}</button>
+                      {f.hint && <span class="hint">{f.hint}</span>}
+                    </div>
+                  );
+                }
+                if (f.type !== 'list') return null;
+                // A list of items with several boxes each
+                const items = objects(f.path);
+                return (
+                  <div class="field">
+                    <span class="label">{f.label}</span>
+                    <div class="list-rows" data-list-items={f.path}>
+                      {Array.from({ length: spare(items.length, 4) }, (_, i) => {
+                        const item = items[i] ?? {};
+                        const n = (k: string) => `${f.path}.${i}.${k}`;
+                        return (
+                          <fieldset class="list-row" data-list-row hidden={i >= items.length}>
+                            <legend>{f.itemLabel} <span class="list-n"></span></legend>
+                            <div class="list-row__tools">
+                              <button class="icon-btn" type="button" data-list-up aria-label="Move up"><AdminIcon name="up" size={18} /></button>
+                              <button class="icon-btn" type="button" data-list-down aria-label="Move down"><AdminIcon name="down" size={18} /></button>
+                              <button class="icon-btn icon-btn--danger" type="button" data-list-remove aria-label={`Remove this ${f.itemLabel.toLowerCase()}`}><AdminIcon name="trash" size={18} /></button>
+                            </div>
+                            <div class="fields">
+                              {f.fields.map((lf) => (
+                                <div class:list={['field', lf.width]} data-field>
+                                  {lf.type === 'photo' ? (
+                                    <>
+                                      <span class="label">{lf.label}</span>
+                                      <ImagePicker name={n(lf.key)} value={String(item[lf.key] ?? '')} alt={lf.altKey ? String(item[lf.altKey] ?? '') : ''} altName={lf.altKey ? n(lf.altKey) : undefined} label={lf.label} ratio={lf.ratio} kind="venue" wide />
+                                    </>
+                                  ) : (
+                                    <>
+                                      <label for={id(n(lf.key))}>{lf.label}</label>
+                                      {lf.type === 'textarea' || lf.type === 'lines'
+                                        ? <textarea id={id(n(lf.key))} name={n(lf.key)} rows={lf.type === 'lines' ? 4 : 3} placeholder={lf.placeholder}>{Array.isArray(item[lf.key]) ? (item[lf.key] as string[]).join('\n') : String(item[lf.key] ?? '')}</textarea>
+                                        : <input id={id(n(lf.key))} name={n(lf.key)} type="text" value={String(item[lf.key] ?? '')} placeholder={lf.placeholder} />}
+                                    </>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </fieldset>
+                        );
+                      })}
+                    </div>
+                    <button class="button button-small list-add" type="button" data-list-add>+ Add {a(f.itemLabel)} {f.itemLabel.toLowerCase()}</button>
+                    <span class="hint">{f.hint ?? 'They appear on the website in this order.'}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div class="savebar">
+      <span class="savebar__note" data-save-note>Changes show on the website about a minute after you save.</span>
+      <button class="button button-primary" type="submit">Save</button>
+    </div>
+  </form>
+</AdminLayout>

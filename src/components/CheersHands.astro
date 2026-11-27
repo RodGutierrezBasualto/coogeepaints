@@ -1,0 +1,57 @@
+---
+// The brand's "cheers" illustration, animated: the four arms rise one after another, the lettering pops in, then they
+// sway gently as if clinking glasses. The layers share one canvas (1435 × 1600), so they simply stack.
+import { url } from '../lib/content';
+
+const layers = [
+  { name: 'arm-blush', delay: 0, origin: '22.8% 98.5%', from: '-6deg', sway: '-2deg' },
+  { name: 'arm-khaki', delay: 140, origin: '54.6% 98.5%', from: '4deg', sway: '1.6deg' },
+  { name: 'arm-peach', delay: 280, origin: '77.1% 98.5%', from: '6deg', sway: '-2.4deg' },
+  { name: 'arm-green', delay: 420, origin: '64.4% 98.5%', from: '-4deg', sway: '2deg' },
+];
+---
+
+<div class="hands" aria-hidden="true">
+  {layers.map((l) => (
+    <img
+      class="hands__arm"
+      src={url(`img/hands/${l.name}.webp`)}
+      alt=""
+      width="717"
+      height="800"
+      decoding="async"
+      style={`--d:${l.delay}ms;transform-origin:${l.origin};--r0:${l.from};--sway:${l.sway}`}
+    />
+  ))}
+  <img class="hands__cheers" src={url('img/hands/cheers.webp')} alt="" width="717" height="800" decoding="async" />
+</div>
+
+<style>
+  .hands {
+    position: relative;
+    width: min(66vw, 300px);
+    aspect-ratio: 1435 / 1600;
+    overflow: hidden;
+    margin: 0 auto -1px;
+  }
+  .hands img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hands__arm {
+    animation:
+      arm-rise 1.2s cubic-bezier(0.25, 1.25, 0.5, 1) var(--d) both,
+      arm-sway 5.5s ease-in-out calc(var(--d) + 1.3s) infinite;
+  }
+  .hands__cheers { transform-origin: 69% 27%; animation: cheers-pop 0.8s var(--spring) 1.05s both; }
+  @keyframes arm-rise {
+    from { transform: translateY(75%) rotate(var(--r0)); }
+    to { transform: none; }
+  }
+  @keyframes arm-sway {
+    0%, 100% { transform: none; }
+    50% { transform: rotate(var(--sway)) translateY(-1%); }
+  }
+  @keyframes cheers-pop {
+    from { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (min-width: 900px) { .hands { width: min(32vw, 400px); margin-inline: 0; } }
+</style>

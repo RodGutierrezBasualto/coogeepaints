@@ -1,0 +1,46 @@
+---
+// A photo box: upload a new photo (cropped and compressed in the browser) or choose one already on the website.
+// The chosen file name goes in a hidden input called `name`. Behaviour: bindPicker() in src/scripts/admin.ts.
+import AdminIcon from './AdminIcon.astro';
+import { img } from '../../lib/content';
+import type { Ratio } from './page-fields';
+
+interface Props {
+  name: string;
+  value?: string;
+  alt?: string;
+  /** Name of the "Describe the photo" input (left out when there is none). */
+  altName?: string;
+  label?: string;
+  /** Crop shape (width ÷ height), or 'free' to let her choose. */
+  ratio?: Ratio;
+  /** File name prefix: painting, photo, product, venue, portrait. */
+  kind?: string;
+  altPlaceholder?: string;
+  wide?: boolean;
+}
+const { name, value = '', alt = '', altName, label = 'Photo', ratio = 'free', kind = 'photo', altPlaceholder = 'e.g. A pink flamingo in a tropical garden', wide } = Astro.props;
+const preview = value ? img(value) : '';
+const id = `pick-${name.replace(/[^\w-]/g, '-')}`;
+---
+
+<div class:list={['picker', wide && 'picker--wide']} data-image-picker data-ratio={String(ratio)} data-kind={kind}>
+  <input type="hidden" name={name} value={value} data-picker-value />
+  <input type="file" accept="image/*" hidden data-picker-file />
+  <div class:list={['picker__preview', preview && 'has-image']} data-picker-drop role="button" tabindex="0" aria-label={`${label}: choose a photo`}>
+    {preview ? <img src={preview} alt="" data-picker-img /> : (
+      <div class="picker__empty" data-picker-empty><AdminIcon name="photo" /><b>Add a photo</b><br /><small>Tap to choose</small></div>
+    )}
+  </div>
+  <div class="picker__actions">
+    <button class="button button-small" type="button" data-picker-choose>{preview ? 'Change photo' : 'Upload a photo'}</button>
+    <button class="button button-small" type="button" data-picker-library>Choose from my photos</button>
+  </div>
+  <p class="picker__note" data-picker-note hidden></p>
+  {altName && (
+    <div class="field">
+      <label for={id}>Describe the photo <small>(for people who can’t see it)</small></label>
+      <input id={id} type="text" name={altName} value={alt} maxlength="200" placeholder={altPlaceholder} />
+    </div>
+  )}
+</div>

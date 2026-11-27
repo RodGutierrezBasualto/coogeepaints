@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "coogee-paints",
+  "main": "dist/_worker.js/index.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "binding": "ASSETS", "directory": "./dist" },
+  "observability": { "enabled": true },
+  "vars": {
+    "GITHUB_REPO": "RodGutierrezBasualto/coogeepaints",
+    "GITHUB_BRANCH": "main",
+    "ADMIN_USER": "tonya"
+  }
+}

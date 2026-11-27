@@ -1,0 +1,85 @@
+---
+// Public page layout: meta + Open Graph, fonts, header, footer, the bubble menu and Astro's <ClientRouter /> (view
+// transitions between pages, so a tapped bubble can grow into the next page's header).
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BubbleMenu from '../components/BubbleMenu.astro';
+import { url } from '../lib/content';
+import { abs, ldJson, settings, type SectionKey } from '../components/helpers';
+import '../styles/global.css';
+
+interface Props {
+  /** Page title (the site name is added). Leave empty on the home page. */
+  title?: string;
+  description?: string;
+  /** Open Graph image: a site path (e.g. url('uploads/x.webp')). */
+  image?: string;
+  /** The section this page belongs to: sets its colours and marks it in the menu. */
+  section?: SectionKey;
+  /** Extra body attribute for page-specific behaviour (e.g. "home"). */
+  pageId?: string;
+  jsonLd?: unknown[];
+  noindex?: boolean;
+}
+
+const s = settings();
+const { title, description = s.seoDescription, image = url('og-image.jpg'), section, pageId, jsonLd = [], noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · Coogee Paints` : 'Coogee Paints · Paint and sip classes in Coogee, Sydney';
+const canonical = abs(Astro.url.pathname, Astro.site);
+const ogImage = abs(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#fcfaf7" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:site_name" content="Coogee Paints" />
+    <meta property="og:locale" content="en_AU" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" href={url('favicon.png')} type="image/png" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    <link rel="sitemap" href={url('sitemap.xml')} />
+    <!-- Cookie (script accents) is always downloaded; the condensed and typewriter faces come from the device when it
+         has them (iPhone, Mac), so preloading their fallbacks would waste a download there. -->
+    <link rel="preload" href={url('fonts/Cookie-400.woff2')} as="font" type="font/woff2" crossorigin />
+
+    <script is:inline>
+      // Mark JS-enhanced pages (kept across ClientRouter page swaps).
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+    </script>
+    {jsonLd.map((item) => <script type="application/ld+json" set:html={ldJson(item)} />)}
+
+    <ClientRouter />
+  </head>
+  <body data-theme={section} data-page={pageId ?? section}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <BubbleMenu current={section} />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

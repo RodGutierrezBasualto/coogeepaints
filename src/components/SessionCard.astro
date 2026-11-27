@@ -1,0 +1,143 @@
+---
+// A Tuesday session. "feature": the big card (painting, date, time, venue, price, Book). "mini": a compact card for
+// the other upcoming dates.
+import Icon from './Icon.astro';
+import type { Session } from '../data/types';
+import { formatDate, formatTime, img } from '../lib/content';
+import { imgSize, page, priceFrom, sessionDate, sessionTime, settings } from './helpers';
+
+interface Props { session: Session; variant?: 'feature' | 'mini'; kicker?: string; eager?: boolean }
+const { session: s, variant = 'feature', kicker, eager = false } = Astro.props;
+
+const site = settings();
+const address = s.address || site.venue.address;
+const mapUrl = !s.address || s.address === site.venue.address
+  ? site.venue.mapUrl
+  : `https://maps.google.com/?q=${encodeURIComponent(`${s.venue}, ${address}`)}`;
+const packages = page('tuesdays').packages.items.map((p) => `${p.name} ${p.price}`).join(' · ');
+const book = s.bookingUrl || site.eventbrite;
+const size = imgSize(s.image);
+---
+
+{variant === 'feature' ? (
+  <article class="session" data-reveal>
+    <div class="session__art">
+      <img
+        src={img(s.image)}
+        alt={s.imageAlt}
+        width={size.width}
+        height={size.height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+      {s.kind === 'special' && <span class="session__sticker" aria-hidden="true">Special</span>}
+    </div>
+    <div class="session__body">
+      {kicker && <p class="kicker session__kicker">{kicker}</p>}
+      <h3 class="session__title">{s.title}</h3>
+      {s.blurb && <p class="session__blurb">{s.blurb}</p>}
+      <ul class="facts session__facts" role="list">
+        <li><Icon name="calendar" /><span><strong>{sessionDate(s)}</strong></span></li>
+        <li>
+          <Icon name="clock" />
+          <span><strong>{sessionTime(s)}</strong>{s.doorsTime && <span class="muted">Doors open {formatTime(s.doorsTime)}</span>}</span>
+        </li>
+        <li>
+          <Icon name="pin" />
+          <span><strong>{s.venue}</strong>{mapUrl ? <a href={mapUrl} target="_blank" rel="noopener">{address}</a> : address}</span>
+        </li>
+        {s.priceFrom ? (
+          <li><Icon name="ticket" /><span><strong>{priceFrom(s)}</strong>{packages && <span class="muted">{packages}</span>}</span></li>
+        ) : null}
+      </ul>
+      <div class="btn-row">
+        {s.soldOut ? (
+          <span class="badge badge--green">Sold out</span>
+        ) : (
+          <a class="btn btn--big" href={book} target="_blank" rel="noopener">
+            Book now<span class="sr-only"> for {s.title} on {sessionDate(s)} (Eventbrite, opens in a new tab)</span>
+            <Icon name="external" />
+          </a>
+        )}
+        <slot />
+      </div>
+    </div>
+  </article>
+) : (
+  <article class="session-mini">
+    <div class="session-mini__art">
+      <img src={img(s.image)} alt={s.imageAlt} width={size.width} height={size.height} loading="lazy" decoding="async" />
+    </div>
+    <div class="session-mini__body">
+      <p class="session-mini__date">
+        <span>{formatDate(s.date, { weekday: 'short' })}</span>
+        <strong>{formatDate(s.date, { day: 'numeric' })}</strong>
+        <span>{formatDate(s.date, { month: 'short' })}</span>
+      </p>
+      <div>
+        <h3 class="session-mini__title">{s.title}</h3>
+        <p class="session-mini__meta">{sessionTime(s)} · {s.venue}{s.priceFrom ? ` · ${priceFrom(s)}` : ''}</p>
+      </div>
+      {s.soldOut ? (
+        <span class="badge badge--green">Sold out</span>
+      ) : (
+        <a class="btn btn--small" href={book} target="_blank" rel="noopener">
+          Book<span class="sr-only"> {s.title}, {sessionDate(s)} (Eventbrite, opens in a new tab)</span>
+        </a>
+      )}
+    </div>
+  </article>
+)}
+
+<style>
+  .session {
+    display: grid;
+    gap: clamp(22px, 4vw, 48px);
+    align-items: center;
+    padding: clamp(18px, 4vw, 40px);
+    border-radius: var(--radius-l);
+    background: var(--offwhite);
+    border: 1.5px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 760px) {
+    .session { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  }
+  .session__art { position: relative; justify-self: center; width: min(100%, 420px); padding: 6px; }
+  .session__art img {
+    width: 100%; max-height: 560px; object-fit: cover;
+    border-radius: 10px;
+    border: 8px solid #fff;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 20px 36px -18px rgb(0 57 52 / 0.55);
+    transform: rotate(-2deg);
+    transition: transform 0.6s var(--spring);
+  }
+  .session:hover .session__art img { transform: rotate(0deg) scale(1.02); }
+  .session__sticker {
+    position: absolute; top: -10px; right: -6px;
+    display: grid; place-items: center;
+    width: 86px; height: 86px; border-radius: 50%;
+    background: var(--blush); color: var(--green);
+    border: 2px solid var(--offwhite); box-shadow: inset 0 0 0 4px var(--blush), inset 0 0 0 6px var(--green);
+    font: 400 1.7rem/1 var(--font-script);
+    transform: rotate(10deg);
+  }
+  .session__body { display: grid; gap: 16px; align-content: start; }
+  .session__kicker { color: var(--muted); }
+  .session__title { font-size: clamp(2rem, 7vw, 3rem); text-transform: uppercase; letter-spacing: 0.03em; }
+  .session__blurb { font-size: 1.08rem; }
+  .session__facts { margin-block: 4px 8px; }
+  .session__facts .muted, .session__facts a { display: block; font-size: 0.95rem; }
+
+  .session-mini {
+    display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center;
+    padding: 12px; border-radius: var(--radius);
+    background: var(--offwhite); border: 1.5px solid var(--line);
+  }
+  .session-mini__art img { width: 96px; height: 116px; object-fit: cover; border-radius: 10px; }
+  .session-mini__body { display: grid; gap: 10px; justify-items: start; }
+  .session-mini__date { display: inline-flex; align-items: baseline; gap: 6px; font: 600 0.92rem/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .session-mini__date strong { font-size: 1.5rem; color: var(--green); letter-spacing: 0; }
+  .session-mini__title { font-size: 1.35rem; }
+  .session-mini__meta { font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+</style>

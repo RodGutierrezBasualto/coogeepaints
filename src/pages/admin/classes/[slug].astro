@@ -1,0 +1,171 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminIcon from '../../../components/admin/AdminIcon.astro';
+import ImagePicker from '../../../components/admin/ImagePicker.astro';
+import { formatDate, sydneyToday, url } from '../../../lib/content';
+import { publicUrl } from '../../../lib/site-url';
+import { allSessions, getPageContent, getSession, suggestedNextDate } from '../../../lib/store';
+import type { Session } from '../../../data/types';
+
+const slug = Astro.params.slug ?? 'new';
+const isNew = slug === 'new';
+const found = isNew ? undefined : getSession(slug);
+if (!isNew && !found) return Astro.redirect(url('/admin/classes/'));
+
+const today = sydneyToday();
+const venue = getPageContent('settings').venue;
+const copyOf = isNew ? getSession(Astro.url.searchParams.get('copy') ?? '') : undefined;
+// "Add next class" (?new=1) starts a new theme: the painting and its words are left blank.
+const freshTheme = Astro.url.searchParams.has('new');
+const date = suggestedNextDate(allSessions(), today);
+
+let s: Partial<Session>;
+if (found) s = found;
+else if (copyOf) {
+  s = { ...copyOf, slug: '', date, bookingUrl: '', soldOut: false, draft: false };
+  if (freshTheme) Object.assign(s, { title: '', image: '', imageAlt: '', blurb: '', kind: 'weekly' });
+} else {
+  s = { date, doorsTime: '18:00', startTime: '18:30', endTime: '21:00', venue: venue.name, address: venue.address, priceFrom: 45, kind: 'weekly' };
+}
+const saved = Astro.url.searchParams.has('saved');
+const isPast = !!found && found.date < today;
+const title = isNew ? (copyOf ? 'Add a class' : 'New class') : 'Edit class';
+---
+
+<AdminLayout title={isNew ? 'Add a class' : `Edit: ${s.title}`} active="classes">
+  <a class="back" href={url('/admin/classes/')}>← All classes</a>
+  <div class="adm-head"><h1>{title}</h1></div>
+
+  {saved && found && (
+    <div class="notice notice-success" role="status">
+      {found.draft ? 'Saved as a draft. It’s hidden from the website until you choose “Yes, show it”.' : 'Saved! It’ll show on the website in about a minute.'}
+      {' '}<a href={url(`/admin/classes/new/?copy=${found.slug}&new=1`)}>Add the following Tuesday →</a>
+    </div>
+  )}
+  {copyOf && (
+    <div class="notice">
+      Copied from <b>{copyOf.title}</b> ({formatDate(copyOf.date, { day: 'numeric', month: 'short' })}).
+      {freshTheme ? ' Add the new painting and its name, check the date and paste the Eventbrite link.' : ' Check the date and paste the new Eventbrite link. Change the painting if it’s a new theme.'}
+    </div>
+  )}
+  {isPast && <div class="notice notice-warn">This class has already happened, so it’s on the Past themes wall. You can still fix its painting or name.</div>}
+  <div class="notice notice-error" role="alert" data-errors hidden></div>
+
+  <form class="editor editor--with-side" data-editor="sessions" data-session-editor data-original-slug={found?.slug ?? ''} data-today={today} novalidate>
+    <div class="editor__main">
+      <section class="card">
+        <h2>The painting</h2>
+        <div class="card__body">
+          <ImagePicker name="image" value={s.image} alt={s.imageAlt} altName="imageAlt" label="Painting" kind="painting" ratio="free" altPlaceholder="e.g. A pink flamingo among tropical leaves" />
+          <div class="field">
+            <label for="title">Name of the painting</label>
+            <input class="title-input" id="title" name="title" type="text" value={s.title} maxlength="100" placeholder="e.g. Tropical Toucan" required />
+          </div>
+          <div class="field">
+            <label for="blurb">Short line <small>(optional)</small></label>
+            <input id="blurb" name="blurb" type="text" value={s.blurb} maxlength="160" placeholder="e.g. Christmas special: a festive wreath" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>When</h2>
+        <div class="card__body">
+          <div class="field">
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" value={s.date} required />
+            <span class="date-note" data-date-note aria-live="polite"></span>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="doorsTime">Doors open</label><input id="doorsTime" name="doorsTime" type="time" value={s.doorsTime} /></div>
+            <div class="field"><label for="startTime">Painting starts</label><input id="startTime" name="startTime" type="time" value={s.startTime} required /></div>
+            <div class="field"><label for="endTime">Finishes</label><input id="endTime" name="endTime" type="time" value={s.endTime} /></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Where</h2>
+        <div class="card__body grid-2">
+          <div class="field"><label for="venue">Venue</label><input id="venue" name="venue" type="text" value={s.venue} maxlength="100" placeholder={venue.name} required /></div>
+          <div class="field"><label for="address">Address</label><input id="address" name="address" type="text" value={s.address} maxlength="200" placeholder={venue.address} /></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Tickets</h2>
+        <div class="card__body">
+          <div class="grid-2">
+            <div class="field">
+              <label for="priceFrom">Price from</label>
+              <div class="money"><input id="priceFrom" name="priceFrom" type="text" inputmode="decimal" value={s.priceFrom ?? ''} placeholder="45" /></div>
+              <span class="hint">The cheapest ticket, in dollars.</span>
+            </div>
+            <div class="field">
+              <label for="bookingUrl">Eventbrite link</label>
+              <input id="bookingUrl" name="bookingUrl" type="url" inputmode="url" value={s.bookingUrl} placeholder="https://www.eventbrite.com.au/e/…" autocapitalize="none" autocorrect="off" spellcheck="false" />
+              <span class="hint">On Eventbrite, open the event, tap Share, then Copy link. If empty, Book opens your Eventbrite page.</span>
+            </div>
+          </div>
+          <label class="choice"><input type="checkbox" name="soldOut" checked={!!s.soldOut} /> <span><b>Sold out</b><small>The Book button changes to “Sold out”.</small></span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Type of class</h2>
+        <div class="card__body">
+          <div class="seg" role="radiogroup" aria-label="Type of class">
+            <label><input type="radio" name="kind" value="weekly" checked={s.kind !== 'special'} /> Weekly class</label>
+            <label><input type="radio" name="kind" value="special" checked={s.kind === 'special'} /> Special (Christmas, seasonal…)</label>
+          </div>
+          <span class="hint">Special classes are highlighted on the website.</span>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Show on the website?</h2>
+        <div class="card__body">
+          <label class="choice"><input type="radio" name="draft" value="false" checked={!s.draft} /> <span><b>Yes, show it</b><small>People can see and book it.</small></span></label>
+          <label class="choice"><input type="radio" name="draft" value="true" checked={!!s.draft} /> <span><b>Not yet (draft)</b><small>Only you can see it here.</small></span></label>
+          {found && !found.draft && <a href={publicUrl('/tuesdays/')} target="_blank" rel="noopener">See the Tuesdays page ↗</a>}
+        </div>
+      </section>
+
+      {found && (
+        <section class="card">
+          <h2>More</h2>
+          <div class="card__body quick">
+            <a class="button" href={url(`/admin/classes/new/?copy=${found.slug}`)}><AdminIcon name="copy" /> Copy this class</a>
+            <button class="button button-danger" type="button" data-editor-delete data-title={found.title} data-past={isPast ? '1' : undefined}><AdminIcon name="trash" /> Delete this class</button>
+          </div>
+        </section>
+      )}
+    </div>
+
+    <div class="editor__side">
+      <section class="card">
+        <h2>Preview</h2>
+        <div class="card__body">
+          <div class="preview" data-preview aria-label="Preview of the class card">
+            <div class="preview__ribbon" data-p-badges></div>
+            <div class="preview__img" data-p-img>Add the painting</div>
+            <div class="preview__body">
+              <span class="preview__date" data-p-date></span>
+              <span class="preview__title" data-p-title></span>
+              <span class="preview__blurb" data-p-blurb></span>
+              <span class="preview__where" data-p-where></span>
+              <div class="preview__foot"><span class="preview__price" data-p-price></span><span class="preview__book" data-p-book>Book</span></div>
+            </div>
+          </div>
+          <p class="hint" style="text-align:center">A rough preview. The website has its own design.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="savebar" style="grid-column:1/-1">
+      <span class="savebar__note" data-save-note>{isNew ? 'Not saved yet.' : 'Changes show on the website about a minute after you save.'}</span>
+      <button class="button button-primary" type="submit">{isNew ? 'Save class' : 'Save'}</button>
+    </div>
+  </form>
+</AdminLayout>

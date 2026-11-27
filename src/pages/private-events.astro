@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import MailFormExtras from '../components/MailFormExtras.astro';
+import Icon from '../components/Icon.astro';
+import { page, settings } from '../components/helpers';
+
+const p = page('private-events');
+const s = settings();
+const packages = p.packages.items.filter((x) => x.name);
+---
+
+<BaseLayout title="Private paint and sip parties" section="private-events" description={p.header.lead}>
+  <PageHead section="private-events" title={p.header.title} lead={p.header.lead}>
+    <div class="btn-row">
+      <a class="btn btn--big" href="#enquire"><Icon name="mail" />{p.enquiry.heading || 'Enquire now'}</a>
+    </div>
+  </PageHead>
+
+  <!-- Occasions -->
+  {p.occasions.items.length > 0 && (
+    <section class="section section--tight" aria-labelledby="occasions-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="occasions-title" class="h-section">Perfect for</h2>
+        </div>
+        <ul class="occasions" role="list">
+          {p.occasions.items.map((o, i) => <li class="chip" style={`--i:${i}`}>{o}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- Packages -->
+  {packages.length > 0 && (
+    <section class="section section--cream" aria-labelledby="pe-packages-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="pe-packages-title" class="h-section">Packages</h2>
+        </div>
+        <div class="grid grid--3">
+          {packages.map((x, i) => (
+            <article class="pe-package" data-reveal style={`--reveal-delay:${i * 90}ms`}>
+              <h3 class="pe-package__name">{x.name}</h3>
+              {x.price && <p class="pe-package__price">{x.price}</p>}
+              {x.guests && <p class="pe-package__guests"><Icon name="users" />{x.guests}</p>}
+              {x.includes.length > 0 && <ul class="ticks" role="list">{x.includes.map((i) => <li>{i}</li>)}</ul>}
+            </article>
+          ))}
+        </div>
+        {p.packages.note && <p class="pe-note lead" data-reveal>{p.packages.note}</p>}
+      </div>
+    </section>
+  )}
+
+  <!-- How it works -->
+  {p.howItWorks.items.length > 0 && (
+    <section class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title" class="h-section">How it works</h2>
+        </div>
+        <ol class="steps" role="list">
+          {p.howItWorks.items.map((x, i) => (
+            <li class="step" data-reveal style={`--reveal-delay:${i * 90}ms`}>
+              <span class="step__n" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 class="h-card">{x.title}</h3>
+                <p>{x.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <!-- Enquiry form -->
+  <section id="enquire" class="section section--cream" aria-labelledby="enquire-title">
+    <div class="wrap enquire">
+      <div class="enquire__intro stack">
+        <h2 id="enquire-title" class="h-section">{p.enquiry.heading || 'Enquire now'}</h2>
+        {p.enquiry.text && <p class="lead">{p.enquiry.text}</p>}
+        <div class="enquire__dm">
+          <p>Prefer Instagram?</p>
+          <a class="btn btn--ghost" href={s.instagram} target="_blank" rel="noopener">
+            <Icon name="instagram" />DM {s.instagramHandle}<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="card enquire__card">
+        <form class="form" data-mail-form="private" data-to={s.email} action={`mailto:${s.email}`} method="post" enctype="text/plain">
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="pe-name">Your name</label>
+              <input id="pe-name" name="name" autocomplete="name" required maxlength="80" aria-describedby="pe-name-error" />
+              <p class="field__error" id="pe-name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="pe-email">Email</label>
+              <input id="pe-email" name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="pe-email-error" />
+              <p class="field__error" id="pe-email-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="pe-phone">Phone <span class="opt">(optional)</span></label>
+              <input id="pe-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" aria-describedby="pe-phone-error" />
+              <p class="field__error" id="pe-phone-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="pe-occasion">Occasion</label>
+              <select id="pe-occasion" name="occasion" required aria-describedby="pe-occasion-error">
+                <option value="">Choose one</option>
+                {p.occasions.items.map((o) => <option value={o}>{o}</option>)}
+                <option value="other">Something else</option>
+              </select>
+              <p class="field__error" id="pe-occasion-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="pe-date">Preferred date <span class="opt">(optional)</span></label>
+              <input id="pe-date" name="date" type="date" aria-describedby="pe-date-error" />
+              <p class="field__error" id="pe-date-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="pe-guests">Number of guests</label>
+              <input id="pe-guests" name="guests" type="number" inputmode="numeric" min="2" max="200" step="1" required aria-describedby="pe-guests-error" />
+              <p class="field__error" id="pe-guests-error" aria-live="polite"></p>
+            </div>
+          </div>
+          {packages.length > 0 && (
+            <div class="field">
+              <label for="pe-package">Package <span class="opt">(optional)</span></label>
+              <select id="pe-package" name="package" aria-describedby="pe-package-error">
+                <option value="">Not sure yet</option>
+                {packages.map((x) => <option value={x.name}>{x.name}</option>)}
+              </select>
+              <p class="field__error" id="pe-package-error" aria-live="polite"></p>
+            </div>
+          )}
+          <div class="field">
+            <label for="pe-message">Anything else? <span class="opt">(optional)</span></label>
+            <textarea id="pe-message" name="message" rows="4" maxlength="1200" placeholder="A theme you love, where you’d like to paint, timing…" aria-describedby="pe-message-error"></textarea>
+            <p class="field__error" id="pe-message-error" aria-live="polite"></p>
+          </div>
+          <p class="form__status" data-form-status role="status"></p>
+          <button class="btn btn--big btn--block" type="submit"><Icon name="mail" />Write my enquiry email</button>
+          <p class="muted form__fine">This opens your email app with your enquiry ready to send to {s.email}. Nothing is sent until you press send.</p>
+        </form>
+        <MailFormExtras />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .occasions { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .occasions .chip { font-size: 1.08rem; padding: 0.6em 1.15em; background: var(--khaki-light); border-color: transparent; }
+  .occasions .chip:nth-child(3n + 2) { background: var(--blush); }
+  .occasions .chip:nth-child(3n) { background: var(--sage); }
+
+  .pe-package {
+    display: grid; gap: 12px; align-content: start;
+    padding: clamp(24px, 4vw, 34px); border-radius: var(--radius-l);
+    background: var(--offwhite); border: 1.5px solid var(--line);
+  }
+  .pe-package__name { font-size: 1.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .pe-package__price { font: 400 2.2rem/1 var(--font-script); }
+  .pe-package__guests { display: flex; gap: 8px; align-items: center; font: 600 1rem/1.2 var(--font-ui); letter-spacing: 0.04em; }
+  .pe-package__guests :global(svg) { width: 20px; height: 20px; }
+  .pe-note { margin-top: 24px; max-width: 46rem; }
+
+  .steps { list-style: none; display: grid; gap: 16px; counter-reset: none; }
+  @media (min-width: 800px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+  .step { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 800px) { .step { grid-template-columns: 1fr; } }
+  .step__n {
+    display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+    background: var(--khaki-light); box-shadow: inset 0 0 0 5px var(--khaki-light), inset 0 0 0 7px var(--offwhite);
+    font: 400 2.4rem/1 var(--font-script);
+  }
+  .step .h-card { margin-bottom: 6px; }
+
+  .enquire { display: grid; gap: clamp(28px, 5vw, 56px); align-items: start; }
+  @media (min-width: 960px) { .enquire { grid-template-columns: 0.8fr 1.2fr; } .enquire__intro { position: sticky; top: calc(var(--header-h) + 24px); } }
+  .enquire__dm { display: grid; gap: 10px; justify-items: start; padding-top: 10px; }
+  .enquire__dm p { font: 600 1rem/1.2 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+  .enquire__card { padding: clamp(20px, 4vw, 36px); border-radius: var(--radius-l); }
+  .form__fine { font-size: 0.88rem; text-align: center; }
+</style>

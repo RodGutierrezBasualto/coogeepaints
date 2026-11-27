@@ -1,0 +1,43 @@
+---
+// Inner page header: the section's big bubble on the bubble's own colour. The bubble shares its view-transition name
+// with the menu bubble, so tapping a bubble grows it into this spot. The <h1> carries the page title for screen
+// readers and search engines (the bubble's lettering shows it visually).
+import { bubbleSrc, bubbleVt, type SectionKey } from './helpers';
+
+interface Props {
+  section: SectionKey;
+  title: string;
+  lead?: string;
+  /** Show the lead in the script face (short, friendly leads only). */
+  leadScript?: boolean;
+  /** Let the content sit flush on the band's bottom edge (e.g. the rising hands on Cheers). */
+  flush?: boolean;
+}
+const { section, title, lead, leadScript = false, flush = false } = Astro.props;
+---
+
+<section class:list={['page-head', { 'page-head--flush': flush }]} aria-labelledby="page-title">
+  <div class="page-head__band">
+    <div class="page-head__grid">
+      <div class="page-head__bubble">
+        <span class="bubble__float">
+          <img
+            src={bubbleSrc(section)}
+            alt=""
+            width="640"
+            height="640"
+            fetchpriority="high"
+            data-vt={bubbleVt(section)}
+            style={`view-transition-name:${bubbleVt(section)}`}
+          />
+        </span>
+      </div>
+      <div class="page-head__text">
+        <h1 id="page-title" class="sr-only">{title}</h1>
+        {lead && <p class:list={['page-head__lead', { 'page-head__lead--script': leadScript }]}>{lead}</p>}
+        <slot />
+      </div>
+    </div>
+    <slot name="after" />
+  </div>
+</section>

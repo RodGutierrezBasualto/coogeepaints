@@ -1,0 +1,45 @@
+---
+// The bubble menu overlay (opened from the floating Menu button on phones, or the header's Menu button) and the
+// floating button itself. Without JavaScript both buttons are plain links to the home page's bubbles.
+import BubbleGrid from './BubbleGrid.astro';
+import Icon from './Icon.astro';
+import { url } from '../lib/content';
+import { bookUrl, page, settings, type SectionKey } from './helpers';
+
+interface Props { current?: SectionKey }
+const { current } = Astro.props;
+const s = settings();
+const hint = page('home').menuHint;
+---
+
+<a class="fab" href={`${url('/')}#bubbles`} data-menu-open data-fab aria-haspopup="dialog">
+  <span class="mini-bubbles" aria-hidden="true"><i></i><i></i><i></i></span>
+  Menu
+</a>
+
+<dialog class="menu" aria-label="Menu" data-menu>
+  <div class="menu__inner">
+    <div class="menu__top">
+      <a href={url('/')} aria-label="Coogee Paints home">
+        <img src={url('img/logo-horizontal.webp')} width="640" height="184" alt="" loading="lazy" />
+      </a>
+      <button class="icon-btn" type="button" data-menu-close aria-label="Close the menu" autofocus>
+        <Icon name="close" />
+      </button>
+    </div>
+    <div class="menu__body">
+      {hint && <p class="menu__hint script" aria-hidden="true">{hint}</p>}
+      <nav aria-label="Main">
+        <BubbleGrid current={current} />
+      </nav>
+    </div>
+    <div class="menu__foot">
+      <a class="btn" href={bookUrl()} target="_blank" rel="noopener">
+        <Icon name="ticket" />Book a class<span class="sr-only"> (opens Eventbrite in a new tab)</span>
+      </a>
+      <a class="icon-btn" href={s.instagram} target="_blank" rel="noopener" aria-label={`${s.instagramHandle} on Instagram (opens in a new tab)`}>
+        <Icon name="instagram" />
+      </a>
+    </div>
+  </div>
+</dialog>

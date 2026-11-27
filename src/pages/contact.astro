@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import MailFormExtras from '../components/MailFormExtras.astro';
+import Icon from '../components/Icon.astro';
+import { page, settings } from '../components/helpers';
+
+const c = page('contact');
+const s = settings();
+---
+
+<BaseLayout title="Contact" section="contact" description={c.header.lead}>
+  <PageHead section="contact" title={c.header.title} lead={c.header.lead} />
+
+  <section class="section" aria-labelledby="contact-title">
+    <div class="wrap contact">
+      <div class="contact__ways">
+        <h2 id="contact-title" class="sr-only">Ways to reach me</h2>
+        <a class="way" href={`mailto:${s.email}`} data-reveal>
+          <span class="way__icon"><Icon name="mail" /></span>
+          <span><span class="kicker">Email</span><strong>{s.email}</strong></span>
+        </a>
+        <a class="way" href={s.instagram} target="_blank" rel="noopener" data-reveal style="--reveal-delay:80ms">
+          <span class="way__icon"><Icon name="instagram" /></span>
+          <span><span class="kicker">Instagram</span><strong>{s.instagramHandle}</strong><span class="sr-only"> (opens in a new tab)</span></span>
+        </a>
+        <a class="way" href={s.eventbrite} target="_blank" rel="noopener" data-reveal style="--reveal-delay:160ms">
+          <span class="way__icon"><Icon name="ticket" /></span>
+          <span><span class="kicker">Book a class</span><strong>All dates on Eventbrite</strong><span class="sr-only"> (opens in a new tab)</span></span>
+        </a>
+        <button type="button" class="btn btn--ghost btn--small" data-copy={s.email}><Icon name="copy" /><span data-copy-label>Copy email address</span></button>
+      </div>
+
+      <div class="card contact__card">
+        <h2 class="h-card">Send a message</h2>
+        <form class="form" data-mail-form="contact" data-to={s.email} action={`mailto:${s.email}`} method="post" enctype="text/plain">
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="ct-name">Your name</label>
+              <input id="ct-name" name="name" autocomplete="name" required maxlength="80" aria-describedby="ct-name-error" />
+              <p class="field__error" id="ct-name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="ct-email">Email</label>
+              <input id="ct-email" name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="ct-email-error" />
+              <p class="field__error" id="ct-email-error" aria-live="polite"></p>
+            </div>
+          </div>
+          {c.topics.length > 0 && (
+            <div class="field">
+              <label for="ct-topic">What’s it about?</label>
+              <select id="ct-topic" name="topic" required aria-describedby="ct-topic-error">
+                <option value="">Choose a topic</option>
+                {c.topics.map((t) => <option value={t}>{t}</option>)}
+              </select>
+              <p class="field__error" id="ct-topic-error" aria-live="polite"></p>
+            </div>
+          )}
+          <div class="field">
+            <label for="ct-message">Message</label>
+            <textarea id="ct-message" name="message" rows="6" required maxlength="1500" aria-describedby="ct-message-error"></textarea>
+            <p class="field__error" id="ct-message-error" aria-live="polite"></p>
+          </div>
+          <p class="form__status" data-form-status role="status"></p>
+          <button class="btn btn--big btn--block" type="submit"><Icon name="mail" />Write my email</button>
+          <p class="muted form__fine">This opens your email app with your message ready to send. Nothing is sent until you press send.</p>
+        </form>
+        <MailFormExtras />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact { display: grid; gap: clamp(28px, 5vw, 56px); align-items: start; }
+  @media (min-width: 960px) { .contact { grid-template-columns: 0.8fr 1.2fr; } }
+  .contact__ways { display: grid; gap: 12px; justify-items: start; }
+  .way {
+    width: 100%; display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center;
+    padding: 14px 16px; border-radius: var(--radius); background: var(--cream);
+    text-decoration: none; transition: transform 0.3s var(--spring), background-color 0.2s;
+  }
+  .way:hover { transform: translateY(-2px); background: var(--sage); }
+  .way:active { transform: scale(0.98); }
+  .way__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--offwhite); }
+  .way__icon :global(svg) { width: 26px; height: 26px; }
+  .way .kicker { display: block; color: var(--muted); font-size: 0.78rem; }
+  .way strong { display: block; font: 600 1.2rem/1.25 var(--font-ui); letter-spacing: 0.02em; overflow-wrap: anywhere; }
+  .contact__card { display: grid; gap: 20px; padding: clamp(20px, 4vw, 36px); border-radius: var(--radius-l); }
+  .form__fine { font-size: 0.88rem; text-align: center; }
+</style>

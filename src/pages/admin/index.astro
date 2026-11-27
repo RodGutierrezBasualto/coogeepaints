@@ -1,0 +1,110 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminIcon from '../../components/admin/AdminIcon.astro';
+import { adminConfig } from '../../admin.config';
+import { adminPages, todoCount } from '../../data/admin-pages';
+import { formatDate, formatTime, img, sydneyToday, url } from '../../lib/content';
+import { allGallery, allProducts, allSessions, getPageContent, suggestedNextDate, sweepUnusedUploads } from '../../lib/store';
+
+// Tidy up photos that were uploaded but never used (older than a day). Never blocks the dashboard.
+await sweepUnusedUploads().catch((err) => console.error(err));
+
+const today = sydneyToday();
+const sessions = allSessions();
+const upcoming = sessions.filter((s) => !s.draft && s.date >= today);
+const drafts = sessions.filter((s) => s.draft);
+const next = upcoming[0];
+const latest = [...sessions].filter((s) => !s.draft).pop() ?? sessions[sessions.length - 1];
+const nextDate = suggestedNextDate(sessions, today);
+const noLink = upcoming.filter((s) => !s.bookingUrl && !s.soldOut);
+const todos = adminPages.map((p) => ({ def: p, n: todoCount(getPageContent(p.name)) })).filter((t) => t.n > 0);
+const name = adminConfig().username;
+const hello = name.charAt(0).toUpperCase() + name.slice(1);
+const when = (iso: string) => formatDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
+---
+
+<AdminLayout title="Start" active="start">
+  <h1 class="hello">Hi {hello}!</h1>
+  <p class="adm-sub" style="margin-top:6px">What would you like to do today?</p>
+
+  <div class="dash">
+    <a class="hero-action span-2" href={url(latest ? `/admin/classes/new/?copy=${latest.slug}&new=1` : '/admin/classes/new/')}>
+      <span class="plus"><AdminIcon name="plus" size={28} /></span>
+      <span>
+        <b>Add next Tuesday’s class</b>
+        <small>{latest ? `For ${when(nextDate)}, with the same times, venue and price as last time. Just add the painting and the Eventbrite link.` : 'Add the painting, date and booking link.'}</small>
+      </span>
+    </a>
+
+    <section class="card">
+      <h2 class="card__head">Next class <a href={url('/admin/classes/')}>All classes</a></h2>
+      <div class="card__body">
+        {next ? (
+          <a class="next-up" href={url(`/admin/classes/${next.slug}/`)} style="text-decoration:none;color:inherit">
+            {next.image ? <img src={img(next.image)} alt="" loading="lazy" /> : <span class="row-card__img row-card__img--empty"><AdminIcon name="photo" /></span>}
+            <span>
+              <b>{next.title}</b>
+              <span class="hint">{formatDate(next.date)} · {formatTime(next.startTime)} · {next.venue}</span>
+              <span class="row-card__badges">
+                {next.soldOut && <span class="badge badge--sold">Sold out</span>}
+                {next.kind === 'special' && <span class="badge badge--special">Special</span>}
+                {!next.bookingUrl && !next.soldOut && <span class="badge badge--warn">No booking link yet</span>}
+              </span>
+            </span>
+          </a>
+        ) : <p class="hint">No classes coming up. <a href={url('/admin/classes/new/')}>Add one</a> so people can book.</p>}
+        {upcoming.length > 1 && <p class="hint">{upcoming.length} classes coming up{drafts.length ? `, plus ${drafts.length} draft${drafts.length > 1 ? 's' : ''}` : ''}.</p>}
+        {noLink.length > 0 && <p class="hint">{noLink.length === 1 ? '1 upcoming class has' : `${noLink.length} upcoming classes have`} no Eventbrite link yet, so their Book button opens your Eventbrite page.</p>}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card__head">Quick jobs</h2>
+      <div class="card__body quick">
+        <a class="button" href={url('/admin/cheers/#add')}><AdminIcon name="cheers" /> Add photos or a video to Cheers</a>
+        <a class="button" href={url('/admin/shop/#add')}><AdminIcon name="shop" /> Add a painting to the shop</a>
+        <a class="button" href={url('/admin/pages/private-events/')}><AdminIcon name="pages" /> Edit Private Events prices</a>
+        <a class="button" href={url('/admin/pages/settings/')}><AdminIcon name="settings" /> Email, Instagram and venue</a>
+      </div>
+    </section>
+
+    {todos.length > 0 && (
+      <section class="card">
+        <h2 class="card__head">Things to check</h2>
+        <div class="card__body">
+          <p class="card__intro">A few details were filled in for you and need checking. They’re marked <b>TO CONFIRM</b>.</p>
+          <ul class="todo-list" role="list">
+            {todos.map((t) => (
+              <li><a href={url(`/admin/pages/${t.def.name}/`)}>{t.def.title}</a><span class="badge badge--warn">{t.n} to check</span></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section class="card">
+      <h2 class="card__head">On the website now</h2>
+      <div class="card__body">
+        <ul class="todo-list" role="list">
+          <li><a href={url('/admin/classes/')}>Classes coming up</a><b>{upcoming.length}</b></li>
+          <li><a href={url('/admin/classes/#past')}>Past themes</a><b>{sessions.filter((s) => !s.draft && s.date < today).length}</b></li>
+          <li><a href={url('/admin/cheers/')}>Cheers photos and videos</a><b>{allGallery().filter((g) => !g.draft).length}</b></li>
+          <li><a href={url('/admin/shop/')}>Little Paints for sale</a><b>{allProducts().filter((p) => !p.draft).length || 'Coming soon'}</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card__head">Good to know</h2>
+      <div class="card__body">
+        <ul class="help" role="list">
+          <li>Changes show on the website about a minute after you press <b>Save</b>.</li>
+          <li>Not ready yet? Save it as a <b>draft</b>: only you can see it here.</li>
+          <li>Photos are cropped and made smaller for you. Any photo from your phone works.</li>
+          <li>Classes move to <b>Past themes</b> by themselves the day after they happen.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</AdminLayout>

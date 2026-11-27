@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/content';
+import { SECTIONS, settings } from './helpers';
+
+const s = settings();
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-dark">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <img class="site-footer__logo" src={url('img/logo-primary-cream.webp')} width="560" height="369" alt="Coogee Paints" loading="lazy" />
+        {s.footerNote && <p class="site-footer__note">{s.footerNote}</p>}
+        <div class="btn-row" style="margin-top:22px">
+          <a class="btn btn--cream btn--small" href={s.instagram} target="_blank" rel="noopener">
+            <Icon name="instagram" />{s.instagramHandle}<span class="sr-only"> on Instagram (opens in a new tab)</span>
+          </a>
+          <a class="btn btn--ghost btn--small" href={`mailto:${s.email}`}><Icon name="mail" />Email</a>
+        </div>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Explore</h2>
+        <ul role="list">
+          <li><a href={url('/')}>Home</a></li>
+          {SECTIONS.map((sec) => <li><a href={url(sec.href)}>{sec.short}</a></li>)}
+        </ul>
+      </nav>
+      <div>
+        <h2>Every Tuesday</h2>
+        <p>
+          <strong>{s.venue.name}</strong><br />
+          {s.venue.mapUrl ? <a href={s.venue.mapUrl} target="_blank" rel="noopener">{s.venue.address}</a> : s.venue.address}
+        </p>
+        <p style="margin-top:14px"><a href={`mailto:${s.email}`}>{s.email}</a></p>
+        <p style="margin-top:6px"><a href={s.eventbrite} target="_blank" rel="noopener">All dates on Eventbrite</a></p>
+      </div>
+    </div>
+    <div class="site-footer__base">
+      <span>© {year} Coogee Paints · Coogee, Sydney</span>
+      <span>Paint · Sip · Connect</span>
+    </div>
+  </div>
+</footer>

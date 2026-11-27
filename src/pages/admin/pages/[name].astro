@@ -1,0 +1,13 @@
+---
+export const prerender = false;
+import PageEditor from '../../../components/admin/PageEditor.astro';
+import { adminPage, todoCount } from '../../../data/admin-pages';
+import { url } from '../../../lib/content';
+import { getPageContent } from '../../../lib/store';
+
+const def = adminPage(Astro.params.name ?? '');
+if (!def) return Astro.redirect(url('/admin/pages/'));
+const data = getPageContent(def.name);
+---
+
+<PageEditor def={def} data={data} todo={todoCount(data)} />

@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import { getProducts, img, url } from '../lib/content';
+import { clean, imgSize, page, settings } from '../components/helpers';
+
+const lp = page('little-paints');
+const s = settings();
+const products = clean(getProducts());
+const STATUS = { available: 'Available', sold: 'Sold', 'coming-soon': 'Coming soon' } as const;
+const enquire = (title: string) => `${url('/contact/')}?topic=${encodeURIComponent('Little Paints')}&subject=${encodeURIComponent(title)}`;
+const price = (n?: number) => (typeof n === 'number' && n > 0 ? `$${n.toLocaleString('en-AU')}` : 'Price on request');
+---
+
+<BaseLayout title="Little Paints: paintings and prints" section="little-paints" description={lp.header.lead}>
+  <PageHead section="little-paints" title={lp.header.title} lead={lp.header.lead} />
+
+  {products.length > 0 ? (
+    <section class="section" aria-labelledby="shop-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="shop-title" class="h-section">The little shop</h2>
+          {lp.shopNote && <p class="lead">{lp.shopNote}</p>}
+        </div>
+        <ul class="products" role="list">
+          {products.map((p, i) => {
+            const size = imgSize(p.image);
+            return (
+              <li class="product" data-reveal style={`--reveal-delay:${(i % 3) * 80}ms`} data-status={p.status}>
+                <div class="product__art">
+                  <img src={img(p.image)} alt={p.imageAlt} width={size.width} height={size.height} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  <span class:list={['badge', 'product__status', { 'badge--green': p.status === 'sold', 'badge--sage': p.status === 'coming-soon' }]}>{STATUS[p.status]}</span>
+                </div>
+                <div class="product__body">
+                  <h3 class="product__title">{p.title}</h3>
+                  {p.details && <p class="muted">{p.details}</p>}
+                  {p.status !== 'sold' && <p class="product__price">{price(p.price)}</p>}
+                  {p.status === 'available' && p.buyUrl ? (
+                    <a class="btn" href={p.buyUrl} target="_blank" rel="noopener">Buy now<span class="sr-only"> {p.title} (opens in a new tab)</span><Icon name="external" /></a>
+                  ) : (
+                    <a class="btn btn--ghost" href={enquire(p.title)}>
+                      {p.status === 'sold' ? 'Ask about similar' : p.status === 'coming-soon' ? 'Register interest' : 'Enquire'}
+                      <span class="sr-only"> about {p.title}</span>
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  ) : (
+    <section class="section" aria-labelledby="soon-title">
+      <div class="wrap--narrow">
+        <div class="soon" data-reveal>
+          <img class="soon__mark" src={url('img/logo-mark.webp')} width="360" height="532" alt="" loading="lazy" />
+          <div class="soon__text stack">
+            <h2 id="soon-title" class="h-section">{lp.comingSoon.heading}</h2>
+            <p class="lead">{lp.comingSoon.text}</p>
+            <div class="btn-row" style="--space:1.4rem">
+              <a class="btn btn--big" href={s.instagram} target="_blank" rel="noopener">
+                <Icon name="instagram" />{lp.comingSoon.ctaLabel || 'Instagram'}<span class="sr-only"> on Instagram (opens in a new tab)</span>
+              </a>
+              <a class="btn btn--ghost" href={enquire('Paintings and prints')}>Send me a message</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .products { list-style: none; display: grid; gap: clamp(18px, 3vw, 28px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .product { display: grid; grid-template-rows: auto 1fr; border-radius: var(--radius-l); background: var(--offwhite); border: 1.5px solid var(--line); overflow: hidden; }
+  .product__art { position: relative; background: var(--cream); padding: 18px; }
+  .product__art img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 6px solid #fff; border-radius: 4px; box-shadow: var(--shadow-s); transition: transform 0.5s var(--spring); }
+  .product:hover .product__art img { transform: rotate(-1.5deg) scale(1.02); }
+  .product[data-status='sold'] .product__art img { filter: saturate(0.6); }
+  .product__status { position: absolute; top: 12px; left: 12px; }
+  .product__body { display: grid; gap: 8px; align-content: start; justify-items: start; padding: 18px 20px 22px; }
+  .product__title { font-size: 1.45rem; }
+  .product__price { font: 600 1.25rem/1.2 var(--font-ui); letter-spacing: 0.04em; margin-bottom: 6px; }
+
+  .soon {
+    display: grid; gap: 28px; justify-items: center; text-align: center;
+    padding: clamp(28px, 6vw, 56px); border-radius: var(--radius-l);
+    background: var(--cream);
+  }
+  .soon__mark { width: 120px; transform: rotate(-8deg); animation: soon-paint 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  .soon__text { display: grid; justify-items: center; }
+  .soon__text .btn-row { justify-content: center; }
+  @keyframes soon-paint { 50% { transform: rotate(4deg) translateY(-4px); } }
+  @media (min-width: 760px) {
+    .soon { grid-template-columns: auto 1fr; text-align: left; justify-items: start; align-items: center; gap: 44px; }
+    .soon__text { justify-items: start; }
+    .soon__text .btn-row { justify-content: flex-start; }
+    .soon__mark { width: 150px; }
+  }
+</style>
