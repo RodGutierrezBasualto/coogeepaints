@@ -20,14 +20,14 @@ const deleted = Astro.url.searchParams.get('deleted');
 const tabs = [['upcoming', 'Coming up'], ['past', 'Past'], ['draft', 'Drafts'], ['all', 'All']] as const;
 ---
 
-<AdminLayout title="Tuesday classes" active="classes">
+<AdminLayout title="Events" active="classes">
   <div class="adm-head">
-    <h1>Tuesday classes</h1>
+    <h1>Events</h1>
     <span class="spacer"></span>
-    <a class="button button-primary" href={url(latest ? `/admin/classes/new/?copy=${latest.slug}&new=1` : '/admin/classes/new/')}><AdminIcon name="plus" /> Add next class</a>
+    <a class="button button-primary" href={url(latest ? `/admin/classes/new/?copy=${latest.slug}&new=1` : '/admin/classes/new/')}><AdminIcon name="plus" /> Add an event</a>
   </div>
-  <p class="adm-sub">Each class shows on the Tuesdays page until its day has passed, then joins the Past themes wall. To add a class, it’s easiest to <b>copy</b> a similar one and change the painting, date and booking link.</p>
-  {deleted && <div class="notice notice-success" role="status">{deleted === '1' ? 'Class deleted.' : `${deleted} classes deleted.`}</div>}
+  <p class="adm-sub">Each event shows on the Upcoming Events page until its day has passed, then joins the Past themes wall. To add one, it’s easiest to <b>copy</b> a similar event and change the painting, date, venue and booking link.</p>
+  {deleted && <div class="notice notice-success" role="status">{deleted === '1' ? 'Event deleted.' : `${deleted} events deleted.`}</div>}
 
   <div data-list="sessions" data-default-filter="upcoming">
     <div class="tabs" role="group" aria-label="Show">
@@ -62,5 +62,5 @@ const tabs = [['upcoming', 'Coming up'], ['past', 'Past'], ['draft', 'Drafts'], 
       <p class="empty" data-empty hidden>Nothing here yet.</p>
     </div>
   </div>
-  <p class="hint" style="margin-top:18px">See them on the website: <a href={publicUrl('/tuesdays/')} target="_blank" rel="noopener">Tuesdays page ↗</a></p>
+  <p class="hint" style="margin-top:18px">See them on the website: <a href={publicUrl('/events/')} target="_blank" rel="noopener">Upcoming Events page ↗</a></p>
 </AdminLayout>

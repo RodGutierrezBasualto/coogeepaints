@@ -231,53 +231,5 @@
     "image": "painting-chasing-waves.webp",
     "imageAlt": "A turquoise wave curling under a pastel sunset sky",
     "kind": "weekly"
-  },
-  {
-    "slug": "2026-12-01-festive-wreath",
-    "title": "Festive Wreath",
-    "date": "2026-12-01",
-    "doorsTime": "18:00",
-    "startTime": "18:30",
-    "endTime": "21:00",
-    "venue": "Cafe Rafaele",
-    "address": "19 Havelock Avenue, Coogee NSW 2034",
-    "priceFrom": 45,
-    "image": "painting-christmas-session-1.webp",
-    "imageAlt": "A festive green wreath with red berries and a ribbon bow",
-    "blurb": "Christmas special: a festive wreath",
-    "kind": "special",
-    "bookingUrl": "https://www.eventbrite.com.au/e/christmas-session-1-registration-2004552198587"
-  },
-  {
-    "slug": "2026-12-08-penguin-in-a-beanie",
-    "title": "Penguin in a Beanie",
-    "date": "2026-12-08",
-    "doorsTime": "18:00",
-    "startTime": "18:30",
-    "endTime": "21:00",
-    "venue": "Cafe Rafaele",
-    "address": "19 Havelock Avenue, Coogee NSW 2034",
-    "priceFrom": 45,
-    "image": "painting-christmas-session-2.webp",
-    "imageAlt": "A little penguin in a red beanie and scarf in the snow",
-    "blurb": "Christmas special: a cosy penguin",
-    "kind": "special",
-    "bookingUrl": "https://www.eventbrite.com.au/e/christmas-session-2-registration-2004635828727"
-  },
-  {
-    "slug": "2026-12-15-polar-bear-christmas",
-    "title": "Polar Bear Christmas",
-    "date": "2026-12-15",
-    "doorsTime": "18:00",
-    "startTime": "18:30",
-    "endTime": "21:00",
-    "venue": "Cafe Rafaele",
-    "address": "19 Havelock Avenue, Coogee NSW 2034",
-    "priceFrom": 45,
-    "image": "painting-christmas-session-3.webp",
-    "imageAlt": "A polar bear in a red scarf and beanie among pine branches",
-    "blurb": "Christmas special: a snowy polar bear",
-    "kind": "special",
-    "bookingUrl": "https://www.eventbrite.com.au/e/christmas-session-3-registration-2004636087501"
   }
 ]

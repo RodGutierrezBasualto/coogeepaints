@@ -334,9 +334,8 @@ function initSessionPreview(form: HTMLFormElement) {
   const update = () => {
     const date = val('date');
     const day = longDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const isTuesday = day.startsWith('Tuesday');
-    dateNote.textContent = !day ? '' : date < today ? `${day}: that date has passed.` : isTuesday ? day : `${day}: not a Tuesday (fine for a special class).`;
-    dateNote.classList.toggle('is-warn', !!day && (!isTuesday || date < today));
+    dateNote.textContent = !day ? '' : date < today ? `${day}: that date has passed.` : day;
+    dateNote.classList.toggle('is-warn', !!day && date < today);
 
     const src = $<HTMLImageElement>('[data-image-picker] [data-picker-drop] img', form)?.src;
     const imgBox = p('img');
@@ -423,7 +422,7 @@ function initCollection(root: HTMLElement) {
       h('button', { class: 'button button-small', type: 'button', 'data-picker-library': true }, 'Choose from my photos'));
 
     const fields = isGallery
-      ? [field(item, 'caption', 'Caption', { maxlength: '200', placeholder: 'e.g. Hens night at Cafe Rafaele' }), select(item, 'tag', 'From a', data.tags!)]
+      ? [field(item, 'caption', 'Caption', { maxlength: '200', placeholder: 'e.g. Hens night at The Pier' }), select(item, 'tag', 'From a', data.tags!)]
       : [field(item, 'title', 'Name', { maxlength: '100', placeholder: 'e.g. Coogee at Sunset' }), field(item, 'price', 'Price', { inputmode: 'decimal', placeholder: '120', maxlength: '10' }), select(item, 'status', 'Status', data.statuses!)];
     const more = isGallery
       ? [

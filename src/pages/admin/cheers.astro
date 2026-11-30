@@ -7,7 +7,7 @@ import { url } from '../../lib/content';
 import { publicUrl } from '../../lib/site-url';
 import { allGallery } from '../../lib/store';
 
-const tags = [['class', 'Tuesday class'], ['private', 'Private event'], ['collab', 'Collaboration'], ['special', 'Special event']];
+const tags = [['class', 'Paint & sip session'], ['private', 'Private event'], ['collab', 'Collaboration'], ['special', 'Special event']];
 const data = { kind: 'gallery', items: allGallery(), tags, uploads: url('/uploads/') };
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 ---

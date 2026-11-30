@@ -69,36 +69,48 @@ BUBBLES = {
 }
 
 
-def contact_bubble(size=1400):
-    """A Contact bubble in the family style: sage disc, off-white ring, green script lettering + a brush swash.
+KHAKI = (188, 186, 162)    # #BCBAA2
+
+
+def script_bubble(lines, disc, ink, ring, swash_y=None, size=1400):
+    """A bubble in the family style: coloured disc, inner ring, script lettering (+ an optional brush swash).
+    lines: [(text, size as a share of the width, centre y as a share of the width), ...].
     Lettering: Cookie (SIL Open Font License), the closest free match to the bubbles' hand lettering."""
     S = 2
     W = size * S
     im = Image.new('RGBA', (W, W), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.ellipse((0, 0, W - 1, W - 1), fill=SAGE + (255,))
-    ring = int(W * 0.028)
+    d.ellipse((0, 0, W - 1, W - 1), fill=disc + (255,))
+    ring_w = int(W * 0.028)
     inset = int(W * 0.035)
-    d.ellipse((inset, inset, W - inset, W - inset), outline=OFFWHITE + (255,), width=ring)
+    d.ellipse((inset, inset, W - inset, W - inset), outline=ring + (255,), width=ring_w)
     font_path = str(ROOT / 'source' / 'fonts' / 'Cookie-Regular.ttf')
 
-    def line(text, fs, cy, stroke):
-        f = ImageFont.truetype(font_path, fs)
+    for text, fs, cy in lines:
+        f = ImageFont.truetype(font_path, int(W * fs))
+        stroke = int(W * (0.0018 if fs > 0.2 else 0.0012))
         bb = d.textbbox((0, 0), text, font=f, stroke_width=stroke)
         x = (W - (bb[2] - bb[0])) / 2 - bb[0]
-        y = cy - (bb[3] - bb[1]) / 2 - bb[1]
-        d.text((x, y), text, font=f, fill=GREEN + (255,), stroke_width=stroke, stroke_fill=GREEN + (255,))
-
-    line('Contact', int(W * 0.31), W * 0.42, int(W * 0.0018))
-    line('say hello!', int(W * 0.15), W * 0.70, int(W * 0.0012))
-    # swash under "Contact" (round-ended brush curve, thicker in the middle)
-    pts = [(W * (0.31 + 0.38 * t), W * (0.585 - 0.045 * np.sin(np.pi * t) + 0.01 * t)) for t in np.linspace(0, 1, 60)]
-    for i in range(len(pts) - 1):
-        w = W * (0.006 + 0.011 * np.sin(np.pi * i / (len(pts) - 1)))
-        r = w / 2
-        d.line([pts[i], pts[i + 1]], fill=GREEN + (255,), width=int(w))
-        d.ellipse((pts[i][0] - r, pts[i][1] - r, pts[i][0] + r, pts[i][1] + r), fill=GREEN + (255,))
+        y = W * cy - (bb[3] - bb[1]) / 2 - bb[1]
+        d.text((x, y), text, font=f, fill=ink + (255,), stroke_width=stroke, stroke_fill=ink + (255,))
+    if swash_y is not None:
+        # a round-ended brush curve, thicker in the middle
+        pts = [(W * (0.31 + 0.38 * t), W * (swash_y - 0.045 * np.sin(np.pi * t) + 0.01 * t)) for t in np.linspace(0, 1, 60)]
+        for i in range(len(pts) - 1):
+            w = W * (0.006 + 0.011 * np.sin(np.pi * i / (len(pts) - 1)))
+            r = w / 2
+            d.line([pts[i], pts[i + 1]], fill=ink + (255,), width=int(w))
+            d.ellipse((pts[i][0] - r, pts[i][1] - r, pts[i][0] + r, pts[i][1] + r), fill=ink + (255,))
     return im.resize((size, size), Image.LANCZOS)
+
+
+# Bubbles drawn here, in the same style as Tonya's (she has no lettered versions of these yet).
+DRAWN_BUBBLES = {
+    'contact': dict(lines=[('Contact', 0.31, 0.42), ('say hello!', 0.15, 0.70)], disc=SAGE, ink=GREEN, ring=OFFWHITE, swash_y=0.585),
+    'events': dict(lines=[('Upcoming', 0.235, 0.385), ('Events', 0.30, 0.60)], disc=GREEN, ink=CREAM, ring=CREAM, swash_y=0.775),
+    'corporate': dict(lines=[('Corporate', 0.235, 0.43), ('& teams', 0.15, 0.70)], disc=KHAKI, ink=GREEN, ring=OFFWHITE, swash_y=0.585),
+    'venues': dict(lines=[('Venues', 0.31, 0.42), ("let's collaborate!", 0.115, 0.70)], disc=CREAM, ink=GREEN, ring=GREEN, swash_y=0.585),
+}
 
 
 # ---------- logos ----------
@@ -232,7 +244,8 @@ def slug(s):
 def main():
     for name, f in BUBBLES.items():
         save_png(cut_circle(BRAND_IN / f), OUT / 'bubbles' / f'{name}.png', 900)
-    save_png(contact_bubble(), OUT / 'bubbles' / 'contact.png', 900)
+    for name, spec in DRAWN_BUBBLES.items():
+        save_png(script_bubble(**spec), OUT / 'bubbles' / f'{name}.png', 900)
 
     for name, f in LOGOS.items():
         lg = transparent_logo(BRAND_IN / f)

@@ -1,24 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BubbleGrid from '../components/BubbleGrid.astro';
-import PaintedHero from '../components/PaintedHero.astro';
+import HeroPhotos from '../components/HeroPhotos.astro';
+import ComingSoon from '../components/ComingSoon.astro';
 import SessionCard from '../components/SessionCard.astro';
 import Icon from '../components/Icon.astro';
 import { getGallery, img, url } from '../lib/content';
-import { bookUrl, businessLd, clean, daysUntil, eventLd, imgSize, page, settings, upcoming } from '../components/helpers';
+import { bookLink, businessLd, clean, eventLd, imgSize, page, upcoming } from '../components/helpers';
 
 const home = page('home');
-const s = settings();
 const sessions = upcoming();
 const next = sessions[0];
-// "This Tuesday" only when it really is this week; otherwise a neutral heading.
-const nextHeading = next && daysUntil(next.date) <= 7 ? home.next.heading : 'Coming up';
-const photos = clean(getGallery()).filter((g) => g.type === 'photo').slice(0, 2);
+const book = bookLink();
+const events = page('events');
+// Two class photos by the welcome text: from the Cheers gallery, skipping the ones already rotating at the top.
+const inHero = new Set(home.hero.photos.map((p) => p.image));
+const gallery = clean(getGallery()).filter((g) => g.type === 'photo');
+const photos = [...gallery.filter((g) => !inHero.has(g.image)), ...gallery.filter((g) => inHero.has(g.image))].slice(0, 2);
 const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => eventLd(x, Astro.site))];
 ---
 
 <BaseLayout pageId="home" jsonLd={jsonLd}>
-  <!-- Hero: logo, the painting, what Coogee Paints is -->
+  <!-- Hero: logo, rotating class photos, what Coogee Paints is -->
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__head">
@@ -27,14 +30,18 @@ const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => event
         <h1 class="hero__title">{home.hero.title}</h1>
       </div>
       <div class="hero__art">
-        <PaintedHero />
+        <HeroPhotos photos={home.hero.photos} />
       </div>
       <div class="hero__text">
         <p class="lead">{home.hero.text}</p>
         <div class="btn-row">
-          <a class="btn btn--big" href={bookUrl()} target="_blank" rel="noopener">
-            <Icon name="ticket" />Book a class<span class="sr-only"> on Eventbrite (opens in a new tab)</span>
-          </a>
+          {book.external ? (
+            <a class="btn btn--big" href={book.href} target="_blank" rel="noopener">
+              <Icon name="ticket" />Book a class<span class="sr-only"> on Eventbrite (opens in a new tab)</span>
+            </a>
+          ) : (
+            <a class="btn btn--big" href={book.href}><Icon name="calendar" />Upcoming events</a>
+          )}
           <a class="btn btn--ghost" href="#bubbles">
             <span class="mini-bubbles" aria-hidden="true"><i></i><i></i><i></i></span>{home.menuHint || 'Explore'}
           </a>
@@ -43,21 +50,18 @@ const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => event
     </div>
   </section>
 
-  <!-- The next class -->
+  <!-- Upcoming events (or "coming soon" while no dates are published) -->
   <section class="section section--tight" aria-labelledby="next-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="next-title" class="h-section">{next ? nextHeading : 'Next class'}</h2>
+        <h2 id="next-title" class="h-section">{home.next.heading || 'Upcoming events'}</h2>
       </div>
       {next ? (
         <SessionCard session={next} eager>
-          <a class="text-link" href={url('/tuesdays/')}>All dates</a>
+          <a class="text-link" href={url('/events/')}>All dates</a>
         </SessionCard>
       ) : (
-        <div class="card card--cream stack">
-          <p class="lead">{home.next.empty}</p>
-          <a class="btn" href={s.instagram} target="_blank" rel="noopener"><Icon name="instagram" />Follow {s.instagramHandle}</a>
-        </div>
+        <ComingSoon heading={events.comingSoon.heading} text={home.next.empty} />
       )}
     </div>
   </section>
@@ -83,7 +87,7 @@ const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => event
         <p class="lead">{home.intro.text}</p>
         <div class="btn-row" style="--space:1.6rem">
           <a class="btn" href={url('/about/')}>Meet Tonya</a>
-          <a class="btn btn--ghost" href={url('/private-events/')}>Private events</a>
+          <a class="btn btn--ghost" href={url('/private-events/')}>Private parties</a>
         </div>
       </div>
       {photos.length > 0 && (
@@ -133,7 +137,7 @@ const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => event
     .hero__text { align-self: start; }
     .hero__logo { width: clamp(220px, 22vw, 330px); margin-left: -8px; }
     .hero__title { font-size: clamp(1.8rem, 3vw, 2.8rem); }
-    .hero__art :global(.painting__frame) { max-height: max(440px, calc(100svh - var(--header-h) - 56px)); }
+    .hero__art :global(.photos__frame) { max-height: max(440px, calc(100svh - var(--header-h) - 56px)); }
   }
 
   .home-bubbles { background: radial-gradient(120% 80% at 50% 0%, var(--cream) 0%, var(--offwhite) 70%); }

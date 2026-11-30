@@ -7,9 +7,10 @@ import {
   formatDate, formatTime, getPage, getSettings, getUpcomingSessions, img, sydneyToday, url, type PageName,
 } from '../lib/content';
 
-/* ---------- The six bubbles (the site's menu) ---------- */
+/* ---------- The bubbles (the site's menu) ---------- */
 
-export type SectionKey = 'about' | 'tuesdays' | 'cheers' | 'little-paints' | 'private-events' | 'contact';
+export type SectionKey =
+  | 'about' | 'events' | 'private-events' | 'corporate' | 'venues' | 'cheers' | 'little-paints' | 'contact';
 export interface Section {
   key: SectionKey;
   href: string;
@@ -21,12 +22,14 @@ export interface Section {
   short: string;
 }
 export const SECTIONS: Section[] = [
-  { key: 'about', href: '/about/', label: 'About Coogee Paints', hint: 'Meet Tonya', short: 'About' },
-  { key: 'tuesdays', href: '/tuesdays/', label: 'Every Tuesday’s Theme', hint: 'Weekly classes', short: 'Tuesday classes' },
-  { key: 'cheers', href: '/cheers/', label: 'Cheers', hint: 'Gallery & collabs', short: 'Cheers: gallery' },
+  { key: 'about', href: '/about/', label: 'About Coogee Paints', hint: 'About us', short: 'About us' },
+  { key: 'events', href: '/events/', label: 'Upcoming Events', hint: 'Dates & tickets', short: 'Upcoming events' },
+  { key: 'private-events', href: '/private-events/', label: 'Private Events', hint: 'Private parties', short: 'Private parties' },
+  { key: 'corporate', href: '/corporate/', label: 'Corporate & Teams', hint: 'Team building', short: 'Corporate & teams' },
+  { key: 'venues', href: '/venue-collaborations/', label: 'Venue Collaborations', hint: 'Venue collaborations', short: 'Venue collaborations' },
+  { key: 'cheers', href: '/cheers/', label: 'Cheers', hint: 'Gallery', short: 'Gallery' },
   { key: 'little-paints', href: '/little-paints/', label: 'Little Paints', hint: 'The little shop', short: 'Little Paints shop' },
-  { key: 'private-events', href: '/private-events/', label: 'Private Events', hint: 'Parties & teams', short: 'Private events' },
-  { key: 'contact', href: '/contact/', label: 'Contact', hint: 'Say hello', short: 'Contact' },
+  { key: 'contact', href: '/contact/', label: 'Contact', hint: 'Get in touch', short: 'Contact' },
 ];
 export const bubbleSrc = (key: SectionKey) => url(`img/bubbles/${key}.webp`);
 /** The view-transition name shared by a section's bubble on every page (the morph from menu to page header). */
@@ -69,7 +72,12 @@ export const upcoming = () => clean(getUpcomingSessions());
 export function nextBookable(): Session | undefined {
   return upcoming().find((s) => s.bookingUrl && !s.soldOut);
 }
-export const bookUrl = () => nextBookable()?.bookingUrl || settings().eventbrite;
+/** Where every "Book" button goes: the next bookable event on Eventbrite, or the Upcoming Events page (its
+ *  "coming soon" message and Instagram button) while no dates are published. */
+export function bookLink(): { href: string; external: boolean } {
+  const next = nextBookable();
+  return next?.bookingUrl ? { href: next.bookingUrl, external: true } : { href: url('/events/'), external: false };
+}
 
 /** Whole days from today (Sydney) to an ISO date. */
 export function daysUntil(iso: string) {
@@ -174,7 +182,7 @@ export function businessLd(site?: URL) {
 
 export function eventLd(sess: Session, site?: URL) {
   const s = settings();
-  const address = sess.address || s.venue.address;
+  const address = sess.address || '';
   return {
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -185,7 +193,7 @@ export function eventLd(sess: Session, site?: URL) {
     ...(sess.doorsTime ? { doorTime: `${sess.doorsTime}:00` } : {}),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    location: { '@type': 'Place', name: sess.venue, address: postalAddress(address) },
+    location: { '@type': 'Place', name: sess.venue, ...(address ? { address: postalAddress(address) } : {}) },
     image: [abs(img(sess.image), site)],
     organizer: { '@type': 'Organization', name: 'Coogee Paints', url: abs(url('/'), site) },
     ...(sess.priceFrom || sess.bookingUrl

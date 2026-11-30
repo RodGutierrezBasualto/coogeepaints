@@ -1,5 +1,5 @@
 ---
-// A Tuesday session. "feature": the big card (painting, date, time, venue, price, Book). "mini": a compact card for
+// An event. "feature": the big card (painting, date, time, venue, price, Book). "mini": a compact card for
 // the other upcoming dates.
 import Icon from './Icon.astro';
 import type { Session } from '../data/types';
@@ -10,11 +10,9 @@ interface Props { session: Session; variant?: 'feature' | 'mini'; kicker?: strin
 const { session: s, variant = 'feature', kicker, eager = false } = Astro.props;
 
 const site = settings();
-const address = s.address || site.venue.address;
-const mapUrl = !s.address || s.address === site.venue.address
-  ? site.venue.mapUrl
-  : `https://maps.google.com/?q=${encodeURIComponent(`${s.venue}, ${address}`)}`;
-const packages = page('tuesdays').packages.items.map((p) => `${p.name} ${p.price}`).join(' · ');
+const address = s.address || '';
+const mapUrl = address ? `https://maps.google.com/?q=${encodeURIComponent(`${s.venue}, ${address}`)}` : '';
+const packages = page('events').packages.items.map((p) => `${p.name} ${p.price}`).join(' · ');
 const book = s.bookingUrl || site.eventbrite;
 const size = imgSize(s.image);
 ---

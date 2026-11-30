@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 import { img, url } from '../lib/content';
-import { bookUrl, imgSize, page } from '../components/helpers';
+import { imgSize, page, settings } from '../components/helpers';
 
 const a = page('about');
 const portrait = a.portrait.image ? imgSize(a.portrait.image) : {};
@@ -64,8 +64,8 @@ const tints = ['var(--blush)', 'var(--sage)', 'var(--khaki-light)', 'var(--cream
         {a.signoff && <p class="signoff__text">{a.signoff}</p>}
         <p class="signoff__name script" aria-hidden="true">Tonya x</p>
         <div class="btn-row">
-          <a class="btn btn--big" href={url('/tuesdays/')}><Icon name="calendar" />See Tuesday classes</a>
-          <a class="btn btn--ghost" href={bookUrl()} target="_blank" rel="noopener">Book now<span class="sr-only"> on Eventbrite (opens in a new tab)</span></a>
+          <a class="btn btn--big" href={url('/events/')}><Icon name="calendar" />Upcoming events</a>
+          <a class="btn btn--ghost" href={settings().instagram} target="_blank" rel="noopener"><Icon name="instagram" />Follow along<span class="sr-only"> on Instagram (opens in a new tab)</span></a>
         </div>
       </div>
     </div>

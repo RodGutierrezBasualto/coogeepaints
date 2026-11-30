@@ -1,0 +1,248 @@
+---
+// Venue Collaborations: for café, bar, restaurant and hotel owners who'd like to host Coogee Paints on quieter days.
+// The venues Tonya already works with come from the Cheers page's venue list (one list, edited in one place).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import MailFormExtras from '../components/MailFormExtras.astro';
+import Icon from '../components/Icon.astro';
+import { clean, imgSize, page, settings } from '../components/helpers';
+import { getGallery, img, url } from '../lib/content';
+
+const v = page('venues');
+const s = settings();
+const partners = page('cheers').collabs.items.filter((x) => x.name);
+const benefits = v.benefits.items.filter((x) => x.title);
+const photos = clean(getGallery()).filter((g) => g.type === 'photo').slice(0, 3);
+---
+
+<BaseLayout title="Venue collaborations: host a paint and sip night" section="venues" description={v.intro.text || v.header.lead}>
+  <PageHead section="venues" title={v.header.title} lead={v.header.lead} leadScript>
+    <div class="btn-row">
+      <a class="btn btn--big" href="#enquire"><Icon name="mail" />{v.enquiry.heading || 'Get in touch'}</a>
+    </div>
+  </PageHead>
+
+  <!-- The invitation -->
+  <section class="section section--tight" aria-labelledby="intro-title">
+    <div class="wrap intro">
+      <h2 id="intro-title" class="sr-only">Host Coogee Paints at your venue</h2>
+      {v.intro.text && <p class="intro__text" data-reveal>{v.intro.text}</p>}
+      {v.venueTypes.items.length > 0 && (
+        <ul class="occasions" role="list" aria-label="Perfect for" data-reveal>
+          {v.venueTypes.items.map((x) => <li class="chip">{x}</li>)}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <!-- What a night looks like -->
+  {photos.length > 0 && (
+    <section class="section section--tight" aria-label="Photos from Coogee Paints sessions">
+      <div class="wrap">
+        <ul class="strip" role="list">
+          {photos.map((p, i) => {
+            const size = imgSize(p.image);
+            return (
+              <li style={`--tilt:${[-2, 1.5, -1][i]}deg`} data-reveal>
+                <img src={img(p.image)} alt={p.imageAlt} width={size.width} height={size.height} loading="lazy" decoding="async" />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- Why collaborate -->
+  {benefits.length > 0 && (
+    <section class="section section--cream" aria-labelledby="benefits-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="benefits-title" class="h-section">{v.benefits.heading}</h2>
+        </div>
+        <div class="grid grid--2">
+          {benefits.map((x, i) => (
+            <article class="benefit" data-reveal style={`--reveal-delay:${(i % 2) * 90}ms`}>
+              <h3 class="h-card">{x.title}</h3>
+              {x.text && <p>{x.text}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- How it works -->
+  {v.howItWorks.items.length > 0 && (
+    <section class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title" class="h-section">How it works</h2>
+        </div>
+        <ol class:list={['steps', { 'steps--4': v.howItWorks.items.length === 4 }]} role="list">
+          {v.howItWorks.items.map((x, i) => (
+            <li class="step" data-reveal style={`--reveal-delay:${i * 90}ms`}>
+              <span class="step__n" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 class="h-card">{x.title}</h3>
+                <p>{x.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <!-- Venues already on board -->
+  {partners.length > 0 && (
+    <section class="section section--tight" aria-labelledby="partners-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="partners-title" class="h-section">{v.partners.heading}</h2>
+          {v.partners.text && <p class="lead">{v.partners.text}</p>}
+        </div>
+        <ul class="partners" role="list">
+          {partners.map((x) => (
+            <li class="partner" data-reveal>
+              <span class="partner__mark" aria-hidden="true"><Icon name="pin" /></span>
+              <span>
+                <strong>{x.name}</strong>
+                {x.text && <span class="muted">{x.text}</span>}
+              </span>
+              {x.url && <a class="text-link" href={x.url} target="_blank" rel="noopener">Visit<span class="sr-only"> {x.name} (opens in a new tab)</span></a>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- Enquiry form -->
+  <section id="enquire" class="section section--cream" aria-labelledby="enquire-title">
+    <div class="wrap enquire">
+      <div class="enquire__intro stack">
+        <h2 id="enquire-title" class="h-section">{v.enquiry.heading || 'Get in touch'}</h2>
+        {v.enquiry.text && <p class="lead">{v.enquiry.text}</p>}
+        <div class="enquire__dm">
+          <p>Prefer Instagram?</p>
+          <a class="btn btn--ghost" href={s.instagram} target="_blank" rel="noopener">
+            <Icon name="instagram" />DM {s.instagramHandle}<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="card enquire__card">
+        <form
+          class="form"
+          data-mail-form="enquiry"
+          data-subject="Venue collaboration"
+          data-summary="venue, suburb"
+          data-intro="I’d love to talk about hosting Coogee Paints at our venue."
+          data-to={s.email}
+          action={`mailto:${s.email}`}
+          method="post"
+          enctype="text/plain"
+        >
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="vc-venue">Venue name</label>
+              <input id="vc-venue" name="venue" autocomplete="organization" required maxlength="100" aria-describedby="vc-venue-error" />
+              <p class="field__error" id="vc-venue-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="vc-type">Type of venue</label>
+              <select id="vc-type" name="venueType" required aria-describedby="vc-type-error">
+                <option value="">Choose one</option>
+                {v.venueTypes.items.map((t) => <option value={t}>{t}</option>)}
+              </select>
+              <p class="field__error" id="vc-type-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="vc-suburb">Suburb</label>
+              <input id="vc-suburb" name="suburb" autocomplete="address-level2" required maxlength="80" placeholder="e.g. Coogee" aria-describedby="vc-suburb-error" />
+              <p class="field__error" id="vc-suburb-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="vc-capacity">How many guests fit? <span class="opt">(optional)</span></label>
+              <input id="vc-capacity" name="capacity" type="number" inputmode="numeric" min="4" max="1000" step="1" aria-describedby="vc-capacity-error" />
+              <p class="field__error" id="vc-capacity-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="vc-days">Your quieter days <span class="opt">(optional)</span></label>
+            <input id="vc-days" name="days" maxlength="120" placeholder="e.g. Monday and Tuesday evenings" aria-describedby="vc-days-error" />
+            <p class="field__error" id="vc-days-error" aria-live="polite"></p>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="vc-name">Your name</label>
+              <input id="vc-name" name="name" autocomplete="name" required maxlength="80" aria-describedby="vc-name-error" />
+              <p class="field__error" id="vc-name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="vc-email">Email</label>
+              <input id="vc-email" name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="vc-email-error" />
+              <p class="field__error" id="vc-email-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="vc-phone">Phone <span class="opt">(optional)</span></label>
+            <input id="vc-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" aria-describedby="vc-phone-error" />
+            <p class="field__error" id="vc-phone-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="vc-message">Anything else? <span class="opt">(optional)</span></label>
+            <textarea id="vc-message" name="message" rows="4" maxlength="1200" placeholder="Your space, your menu, what you’d love to try…" aria-describedby="vc-message-error"></textarea>
+            <p class="field__error" id="vc-message-error" aria-live="polite"></p>
+          </div>
+          <p class="form__status" data-form-status role="status"></p>
+          <button class="btn btn--big btn--block" type="submit"><Icon name="mail" />Write my email</button>
+          <p class="muted form__fine">This opens your email app with your message ready to send to {s.email}. Nothing is sent until you press send.</p>
+        </form>
+        <MailFormExtras />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <a class="pointer" href={url('/corporate/')} data-reveal>
+        <span class="pointer__text"><span class="kicker">A hotel or conference venue?</span><strong>Experiences for guests, teams and events</strong></span>
+        <span class="btn btn--small">Corporate &amp; teams <Icon name="arrow" /></span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro { display: grid; gap: 22px; justify-items: center; text-align: center; }
+  .intro__text { max-width: 40rem; font-size: clamp(1.15rem, 4.2vw, 1.45rem); line-height: 1.55; }
+  .intro .occasions { justify-content: center; }
+
+  .strip { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2.4vw, 22px); }
+  .strip li { transform: rotate(var(--tilt)); }
+  .strip img {
+    width: 100%; aspect-ratio: 4 / 5; object-fit: cover;
+    border: clamp(4px, 1.2vw, 8px) solid #fff; border-radius: 6px;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.06), 0 20px 34px -18px rgb(0 57 52 / 0.5);
+  }
+
+  .benefit {
+    display: grid; gap: 8px; align-content: start;
+    padding: clamp(22px, 4vw, 32px); border-radius: var(--radius-l);
+    background: var(--offwhite); border: 1.5px solid var(--line);
+  }
+
+  .partners { list-style: none; display: grid; gap: 12px; }
+  @media (min-width: 800px) { .partners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .partner {
+    display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center;
+    padding: 14px 18px 14px 14px; border-radius: var(--radius); background: var(--cream);
+  }
+  .partner strong { display: block; font: 600 1.3rem/1.2 var(--font-ui); letter-spacing: 0.03em; text-transform: uppercase; }
+  .partner__mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--offwhite); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .partner__mark :global(svg) { width: 22px; height: 22px; }
+</style>

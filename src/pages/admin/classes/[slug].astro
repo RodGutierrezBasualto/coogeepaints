@@ -30,17 +30,17 @@ else if (copyOf) {
 }
 const saved = Astro.url.searchParams.has('saved');
 const isPast = !!found && found.date < today;
-const title = isNew ? (copyOf ? 'Add a class' : 'New class') : 'Edit class';
+const title = isNew ? (copyOf ? 'Add an event' : 'New event') : 'Edit event';
 ---
 
-<AdminLayout title={isNew ? 'Add a class' : `Edit: ${s.title}`} active="classes">
-  <a class="back" href={url('/admin/classes/')}>← All classes</a>
+<AdminLayout title={isNew ? 'Add an event' : `Edit: ${s.title}`} active="classes">
+  <a class="back" href={url('/admin/classes/')}>← All events</a>
   <div class="adm-head"><h1>{title}</h1></div>
 
   {saved && found && (
     <div class="notice notice-success" role="status">
       {found.draft ? 'Saved as a draft. It’s hidden from the website until you choose “Yes, show it”.' : 'Saved! It’ll show on the website in about a minute.'}
-      {' '}<a href={url(`/admin/classes/new/?copy=${found.slug}&new=1`)}>Add the following Tuesday →</a>
+      {' '}<a href={url(`/admin/classes/new/?copy=${found.slug}&new=1`)}>Add another date →</a>
     </div>
   )}
   {copyOf && (
@@ -113,13 +113,13 @@ const title = isNew ? (copyOf ? 'Add a class' : 'New class') : 'Edit class';
       </section>
 
       <section class="card">
-        <h2>Type of class</h2>
+        <h2>Type of event</h2>
         <div class="card__body">
-          <div class="seg" role="radiogroup" aria-label="Type of class">
-            <label><input type="radio" name="kind" value="weekly" checked={s.kind !== 'special'} /> Weekly class</label>
+          <div class="seg" role="radiogroup" aria-label="Type of event">
+            <label><input type="radio" name="kind" value="weekly" checked={s.kind !== 'special'} /> Regular session</label>
             <label><input type="radio" name="kind" value="special" checked={s.kind === 'special'} /> Special (Christmas, seasonal…)</label>
           </div>
-          <span class="hint">Special classes are highlighted on the website.</span>
+          <span class="hint">Special events are highlighted on the website.</span>
         </div>
       </section>
       <section class="card">
@@ -127,7 +127,7 @@ const title = isNew ? (copyOf ? 'Add a class' : 'New class') : 'Edit class';
         <div class="card__body">
           <label class="choice"><input type="radio" name="draft" value="false" checked={!s.draft} /> <span><b>Yes, show it</b><small>People can see and book it.</small></span></label>
           <label class="choice"><input type="radio" name="draft" value="true" checked={!!s.draft} /> <span><b>Not yet (draft)</b><small>Only you can see it here.</small></span></label>
-          {found && !found.draft && <a href={publicUrl('/tuesdays/')} target="_blank" rel="noopener">See the Tuesdays page ↗</a>}
+          {found && !found.draft && <a href={publicUrl('/events/')} target="_blank" rel="noopener">See the Upcoming Events page ↗</a>}
         </div>
       </section>
 
@@ -135,7 +135,7 @@ const title = isNew ? (copyOf ? 'Add a class' : 'New class') : 'Edit class';
         <section class="card">
           <h2>More</h2>
           <div class="card__body quick">
-            <a class="button" href={url(`/admin/classes/new/?copy=${found.slug}`)}><AdminIcon name="copy" /> Copy this class</a>
+            <a class="button" href={url(`/admin/classes/new/?copy=${found.slug}`)}><AdminIcon name="copy" /> Copy this event</a>
             <button class="button button-danger" type="button" data-editor-delete data-title={found.title} data-past={isPast ? '1' : undefined}><AdminIcon name="trash" /> Delete this class</button>
           </div>
         </section>

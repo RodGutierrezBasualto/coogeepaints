@@ -5,7 +5,7 @@ import AdminIcon from '../../components/admin/AdminIcon.astro';
 import { adminConfig } from '../../admin.config';
 import { adminPages, todoCount } from '../../data/admin-pages';
 import { formatDate, formatTime, img, sydneyToday, url } from '../../lib/content';
-import { allGallery, allProducts, allSessions, getPageContent, suggestedNextDate, sweepUnusedUploads } from '../../lib/store';
+import { allGallery, allProducts, allSessions, getPageContent, sweepUnusedUploads } from '../../lib/store';
 
 // Tidy up photos that were uploaded but never used (older than a day). Never blocks the dashboard.
 await sweepUnusedUploads().catch((err) => console.error(err));
@@ -16,12 +16,10 @@ const upcoming = sessions.filter((s) => !s.draft && s.date >= today);
 const drafts = sessions.filter((s) => s.draft);
 const next = upcoming[0];
 const latest = [...sessions].filter((s) => !s.draft).pop() ?? sessions[sessions.length - 1];
-const nextDate = suggestedNextDate(sessions, today);
 const noLink = upcoming.filter((s) => !s.bookingUrl && !s.soldOut);
 const todos = adminPages.map((p) => ({ def: p, n: todoCount(getPageContent(p.name)) })).filter((t) => t.n > 0);
 const name = adminConfig().username;
 const hello = name.charAt(0).toUpperCase() + name.slice(1);
-const when = (iso: string) => formatDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 ---
 
 <AdminLayout title="Start" active="start">
@@ -32,13 +30,13 @@ const when = (iso: string) => formatDate(iso, { weekday: 'short', day: 'numeric'
     <a class="hero-action span-2" href={url(latest ? `/admin/classes/new/?copy=${latest.slug}&new=1` : '/admin/classes/new/')}>
       <span class="plus"><AdminIcon name="plus" size={28} /></span>
       <span>
-        <b>Add next Tuesday’s class</b>
-        <small>{latest ? `For ${when(nextDate)}, with the same times, venue and price as last time. Just add the painting and the Eventbrite link.` : 'Add the painting, date and booking link.'}</small>
+        <b>Add an event</b>
+        <small>{latest ? `Starts with the same times, venue and price as last time. Pick the date, then add the painting and the Eventbrite link.` : 'Add the painting, date, venue and booking link.'}</small>
       </span>
     </a>
 
     <section class="card">
-      <h2 class="card__head">Next class <a href={url('/admin/classes/')}>All classes</a></h2>
+      <h2 class="card__head">Next event <a href={url('/admin/classes/')}>All events</a></h2>
       <div class="card__body">
         {next ? (
           <a class="next-up" href={url(`/admin/classes/${next.slug}/`)} style="text-decoration:none;color:inherit">
@@ -53,9 +51,9 @@ const when = (iso: string) => formatDate(iso, { weekday: 'short', day: 'numeric'
               </span>
             </span>
           </a>
-        ) : <p class="hint">No classes coming up. <a href={url('/admin/classes/new/')}>Add one</a> so people can book.</p>}
-        {upcoming.length > 1 && <p class="hint">{upcoming.length} classes coming up{drafts.length ? `, plus ${drafts.length} draft${drafts.length > 1 ? 's' : ''}` : ''}.</p>}
-        {noLink.length > 0 && <p class="hint">{noLink.length === 1 ? '1 upcoming class has' : `${noLink.length} upcoming classes have`} no Eventbrite link yet, so their Book button opens your Eventbrite page.</p>}
+        ) : <p class="hint">No events coming up, so the website shows “New dates coming soon” with a button to your Instagram. <a href={url('/admin/classes/new/')}>Add one</a> when you have a date.</p>}
+        {upcoming.length > 1 && <p class="hint">{upcoming.length} events coming up{drafts.length ? `, plus ${drafts.length} draft${drafts.length > 1 ? 's' : ''}` : ''}.</p>}
+        {noLink.length > 0 && <p class="hint">{noLink.length === 1 ? '1 upcoming event has' : `${noLink.length} upcoming events have`} no Eventbrite link yet, so their Book button opens your Eventbrite page.</p>}
       </div>
     </section>
 
@@ -87,7 +85,7 @@ const when = (iso: string) => formatDate(iso, { weekday: 'short', day: 'numeric'
       <h2 class="card__head">On the website now</h2>
       <div class="card__body">
         <ul class="todo-list" role="list">
-          <li><a href={url('/admin/classes/')}>Classes coming up</a><b>{upcoming.length}</b></li>
+          <li><a href={url('/admin/classes/')}>Events coming up</a><b>{upcoming.length}</b></li>
           <li><a href={url('/admin/classes/#past')}>Past themes</a><b>{sessions.filter((s) => !s.draft && s.date < today).length}</b></li>
           <li><a href={url('/admin/cheers/')}>Cheers photos and videos</a><b>{allGallery().filter((g) => !g.draft).length}</b></li>
           <li><a href={url('/admin/shop/')}>Little Paints for sale</a><b>{allProducts().filter((p) => !p.draft).length || 'Coming soon'}</b></li>
@@ -102,7 +100,7 @@ const when = (iso: string) => formatDate(iso, { weekday: 'short', day: 'numeric'
           <li>Changes show on the website about a minute after you press <b>Save</b>.</li>
           <li>Not ready yet? Save it as a <b>draft</b>: only you can see it here.</li>
           <li>Photos are cropped and made smaller for you. Any photo from your phone works.</li>
-          <li>Classes move to <b>Past themes</b> by themselves the day after they happen.</li>
+          <li>Events move to <b>Past themes</b> by themselves the day after they happen.</li>
         </ul>
       </div>
     </section>

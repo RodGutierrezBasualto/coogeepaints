@@ -1,8 +1,11 @@
 ---
-// Site header: logo, a "Menu" button that opens the bubble menu, and "Book" (the next bookable Tuesday on Eventbrite).
+// Site header: logo, a "Menu" button that opens the bubble menu, and "Book" (the next bookable event on Eventbrite, or
+// the Upcoming Events page while no dates are published).
 // Same on phones and computers (Rod: menu at the top, next to Book).
 import { url } from '../lib/content';
-import { bookUrl } from './helpers';
+import { bookLink } from './helpers';
+
+const book = bookLink();
 ---
 
 <header class="site-header" data-site-header>
@@ -15,9 +18,13 @@ import { bookUrl } from './helpers';
         <span class="mini-bubbles" aria-hidden="true"><i></i><i></i><i></i></span>
         Menu
       </a>
-      <a class="btn btn--small" href={bookUrl()} target="_blank" rel="noopener">
-        Book<span class="sr-only"> the next class on Eventbrite (opens in a new tab)</span>
-      </a>
+      {book.external ? (
+        <a class="btn btn--small" href={book.href} target="_blank" rel="noopener">
+          Book<span class="sr-only"> the next event on Eventbrite (opens in a new tab)</span>
+        </a>
+      ) : (
+        <a class="btn btn--small" href={book.href}>Book<span class="sr-only">: upcoming events</span></a>
+      )}
     </div>
   </div>
 </header>

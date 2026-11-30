@@ -1,0 +1,143 @@
+---
+// The home page photos: 3–4 photos of the classes that cross-fade on their own (Tonya picks them in the admin, under
+// Home page → Photos at the top). Dots jump to a photo; the button pauses the rotation (it never moves for people who
+// ask for reduced motion). The first photo loads straight away, the rest once the page is idle.
+import { img } from '../lib/content';
+import { imgSize } from './helpers';
+
+interface Props { photos: { image: string; imageAlt: string }[] }
+const photos = Astro.props.photos.filter((p) => p.image);
+---
+
+{photos.length > 0 && (
+  <figure class="photos" data-hero-photos aria-roledescription="carousel" aria-label="Photos from Coogee Paints sessions">
+    <div class="photos__frame">
+      {photos.map((p, i) => {
+        const size = imgSize(p.image);
+        return (
+          <img
+            class:list={['photos__img', { 'is-on': i === 0 }]}
+            src={img(p.image)}
+            alt={p.imageAlt}
+            width={size.width}
+            height={size.height}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : undefined}
+            decoding="async"
+            aria-hidden={i === 0 ? undefined : 'true'}
+            data-photo
+          />
+        );
+      })}
+    </div>
+    {photos.length > 1 && (
+      <div class="photos__controls">
+        {photos.map((_, i) => (
+          <button type="button" class="photos__dot" aria-label={`Photo ${i + 1} of ${photos.length}`} aria-current={i === 0 ? 'true' : undefined} data-photo-dot={i}></button>
+        ))}
+        <button type="button" class="photos__pause" aria-label="Pause the photos" data-photo-pause>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" /></svg>
+        </button>
+      </div>
+    )}
+  </figure>
+)}
+
+<script>
+  // Runs on every page view (Astro's router swaps pages without a reload); each run cleans up the last one.
+  let stop: (() => void) | undefined;
+  document.addEventListener('astro:page-load', () => {
+    stop?.();
+    stop = undefined;
+    const root = document.querySelector<HTMLElement>('[data-hero-photos]');
+    const imgs = root ? [...root.querySelectorAll<HTMLImageElement>('[data-photo]')] : [];
+    if (!root || imgs.length < 2) return;
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-photo-dot]')];
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-photo-pause]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let paused = reduced;
+    let timer = 0;
+
+    const show = (n: number) => {
+      current = (n + imgs.length) % imgs.length;
+      imgs.forEach((im, i) => {
+        im.classList.toggle('is-on', i === current);
+        if (i === current) im.removeAttribute('aria-hidden');
+        else im.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((d, i) => (i === current ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!paused && !document.hidden) timer = window.setTimeout(() => { show(current + 1); schedule(); }, 5200);
+    };
+    const setPaused = (p: boolean) => {
+      paused = p;
+      root.toggleAttribute('data-paused', p);
+      pauseBtn.setAttribute('aria-label', p ? 'Play the photos' : 'Pause the photos');
+      schedule();
+    };
+
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); schedule(); }));
+    pauseBtn.addEventListener('click', () => setPaused(!paused));
+    const onVis = () => schedule();
+    document.addEventListener('visibilitychange', onVis);
+    // Fetch the other photos once the page has settled, so the first cross-fade never shows a blank frame.
+    const warm = () => imgs.forEach((im) => (im.loading = 'eager'));
+    'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 2500 }) : setTimeout(warm, 1200);
+
+    setPaused(paused);
+    stop = () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); };
+  });
+</script>
+
+<style>
+  .photos { position: relative; }
+  .photos__frame {
+    position: relative;
+    aspect-ratio: 1;
+    max-height: 64svh;
+    margin-inline: auto;
+    border-radius: 26px;
+    overflow: hidden;
+    background: var(--cream);
+    box-shadow: 0 0 0 8px var(--offwhite), 0 0 0 9.5px var(--line), 0 30px 50px -28px rgb(0 57 52 / 0.55);
+    isolation: isolate;
+  }
+  .photos__img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transform: scale(1.06);
+    transition: opacity 1.2s var(--ease), transform 7s linear;
+  }
+  .photos__img.is-on { opacity: 1; transform: scale(1); z-index: 1; }
+  .photos[data-paused] .photos__img { transition: opacity 0.6s var(--ease); }
+
+  .photos__controls {
+    position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 2px; padding: 4px 6px;
+    border-radius: 999px; background: rgb(252 250 247 / 0.88); backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px -6px rgb(0 57 52 / 0.4);
+  }
+  .photos__dot, .photos__pause {
+    display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+    border: 0; background: none; color: var(--green); cursor: pointer; border-radius: 50%;
+  }
+  .photos__dot::before {
+    content: ''; width: 9px; height: 9px; border-radius: 50%;
+    border: 1.5px solid var(--green); transition: background 0.3s var(--ease), transform 0.3s var(--spring);
+  }
+  .photos__dot[aria-current]::before { background: var(--green); transform: scale(1.15); }
+  .photos__pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .photos__pause svg:last-child { fill: currentColor; stroke-width: 1.6; }
+  .photos__pause svg:last-child, .photos[data-paused] .photos__pause svg:first-child { display: none; }
+  .photos[data-paused] .photos__pause svg:last-child { display: block; }
+
+  @media (min-width: 900px) {
+    .photos__frame { max-height: min(76vh, 640px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .photos__img { transform: none; transition: opacity 0.01ms; }
+  }
+</style>

@@ -1,10 +1,12 @@
 ---
 import Icon from './Icon.astro';
 import { url } from '../lib/content';
-import { SECTIONS, settings } from './helpers';
+import { SECTIONS, bookLink, settings, upcoming } from './helpers';
 
 const s = settings();
 const year = new Date().getFullYear();
+const hasEvents = upcoming().length > 0;
+const book = bookLink();
 ---
 
 <footer class="site-footer on-dark">
@@ -28,13 +30,15 @@ const year = new Date().getFullYear();
         </ul>
       </nav>
       <div>
-        <h2>Every Tuesday</h2>
-        <p>
-          <strong>{s.venue.name}</strong><br />
-          {s.venue.mapUrl ? <a href={s.venue.mapUrl} target="_blank" rel="noopener">{s.venue.address}</a> : s.venue.address}
+        <h2>Paint with us</h2>
+        <p>Sessions at venues around Coogee.</p>
+        <p style="margin-top:14px">
+          {hasEvents && book.external
+            ? <a href={s.eventbrite} target="_blank" rel="noopener">All dates on Eventbrite</a>
+            : <a href={url('/events/')}>New dates coming soon</a>}
         </p>
+        <p style="margin-top:6px"><a href={url('/venue-collaborations/')}>Host Coogee Paints at your venue</a></p>
         <p style="margin-top:14px"><a href={`mailto:${s.email}`}>{s.email}</a></p>
-        <p style="margin-top:6px"><a href={s.eventbrite} target="_blank" rel="noopener">All dates on Eventbrite</a></p>
       </div>
     </div>
     <div class="site-footer__base">

@@ -1,0 +1,200 @@
+---
+// Corporate & Teams: team building, corporate events, conferences and hotel experiences, with an enquiry form that
+// writes the email for the visitor (src/scripts/mail-form.ts, "enquiry" kind).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import MailFormExtras from '../components/MailFormExtras.astro';
+import Icon from '../components/Icon.astro';
+import { page, settings } from '../components/helpers';
+import { url } from '../lib/content';
+
+const c = page('corporate');
+const s = settings();
+const formats = c.formats.items.filter((x) => x.title);
+const icons = ['users', 'sparkle', 'calendar', 'heart'] as const;
+---
+
+<BaseLayout title="Corporate team building and events" section="corporate" description={c.header.lead}>
+  <PageHead section="corporate" title={c.header.title} lead={c.header.lead}>
+    <div class="btn-row">
+      <a class="btn btn--big" href="#enquire"><Icon name="mail" />{c.enquiry.heading || 'Enquire now'}</a>
+    </div>
+  </PageHead>
+
+  <!-- What's on offer -->
+  {formats.length > 0 && (
+    <section class="section section--tight" aria-labelledby="formats-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="formats-title" class="h-section">{c.formats.heading}</h2>
+        </div>
+        <div class="grid grid--2 formats">
+          {formats.map((x, i) => (
+            <article class="format" data-reveal style={`--reveal-delay:${(i % 2) * 90}ms`}>
+              <span class="format__icon"><Icon name={icons[i % icons.length]} /></span>
+              <div>
+                <h3 class="h-card">{x.title}</h3>
+                {x.text && <p>{x.text}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Why it works for teams -->
+  {c.why.items.length > 0 && (
+    <section class="section section--cream" aria-labelledby="why-title">
+      <div class="wrap why">
+        <h2 id="why-title" class="h-section">{c.why.heading}</h2>
+        <ul class="ticks why__list" role="list" data-reveal>{c.why.items.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <!-- How it works -->
+  {c.howItWorks.items.length > 0 && (
+    <section class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title" class="h-section">How it works</h2>
+        </div>
+        <ol class="steps" role="list">
+          {c.howItWorks.items.map((x, i) => (
+            <li class="step" data-reveal style={`--reveal-delay:${i * 90}ms`}>
+              <span class="step__n" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 class="h-card">{x.title}</h3>
+                <p>{x.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <!-- Enquiry form -->
+  <section id="enquire" class="section section--cream" aria-labelledby="enquire-title">
+    <div class="wrap enquire">
+      <div class="enquire__intro stack">
+        <h2 id="enquire-title" class="h-section">{c.enquiry.heading || 'Enquire now'}</h2>
+        {c.enquiry.text && <p class="lead">{c.enquiry.text}</p>}
+        <div class="enquire__dm">
+          <p>Prefer to talk first?</p>
+          <a class="btn btn--ghost" href={`mailto:${s.email}`}><Icon name="mail" />{s.email}</a>
+        </div>
+      </div>
+
+      <div class="card enquire__card">
+        <form
+          class="form"
+          data-mail-form="enquiry"
+          data-subject="Corporate enquiry"
+          data-summary="company, type"
+          data-intro="I’d love to organise a Coogee Paints experience for our team."
+          data-to={s.email}
+          action={`mailto:${s.email}`}
+          method="post"
+          enctype="text/plain"
+        >
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="co-name">Your name</label>
+              <input id="co-name" name="name" autocomplete="name" required maxlength="80" aria-describedby="co-name-error" />
+              <p class="field__error" id="co-name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="co-company">Company</label>
+              <input id="co-company" name="company" autocomplete="organization" required maxlength="100" aria-describedby="co-company-error" />
+              <p class="field__error" id="co-company-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="co-email">Email</label>
+              <input id="co-email" name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="co-email-error" />
+              <p class="field__error" id="co-email-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="co-phone">Phone <span class="opt">(optional)</span></label>
+              <input id="co-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" aria-describedby="co-phone-error" />
+              <p class="field__error" id="co-phone-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="co-type">Type of event</label>
+              <select id="co-type" name="type" required aria-describedby="co-type-error">
+                <option value="">Choose one</option>
+                {c.enquiry.types.map((t) => <option value={t}>{t}</option>)}
+                <option value="other">Something else</option>
+              </select>
+              <p class="field__error" id="co-type-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="co-people">Number of people</label>
+              <input id="co-people" name="people" type="number" inputmode="numeric" min="2" max="500" step="1" required aria-describedby="co-people-error" />
+              <p class="field__error" id="co-people-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="co-date">Preferred date <span class="opt">(optional)</span></label>
+              <input id="co-date" name="date" type="date" aria-describedby="co-date-error" />
+              <p class="field__error" id="co-date-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="co-where">Where <span class="opt">(optional)</span></label>
+              <select id="co-where" name="where" aria-describedby="co-where-error">
+                <option value="">Not sure yet</option>
+                <option>At our office</option>
+                <option>At a venue</option>
+                <option>At a hotel</option>
+              </select>
+              <p class="field__error" id="co-where-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="co-message">Anything else? <span class="opt">(optional)</span></label>
+            <textarea id="co-message" name="message" rows="4" maxlength="1200" placeholder="The occasion, timing, food and drinks, a theme you’d love…" aria-describedby="co-message-error"></textarea>
+            <p class="field__error" id="co-message-error" aria-live="polite"></p>
+          </div>
+          <p class="form__status" data-form-status role="status"></p>
+          <button class="btn btn--big btn--block" type="submit"><Icon name="mail" />Write my enquiry email</button>
+          <p class="muted form__fine">This opens your email app with your enquiry ready to send to {s.email}. Nothing is sent until you press send.</p>
+        </form>
+        <MailFormExtras />
+      </div>
+    </div>
+  </section>
+
+  <!-- Private parties live on their own page -->
+  <section class="section section--tight">
+    <div class="wrap">
+      <a class="pointer" href={url('/private-events/')} data-reveal>
+        <span class="pointer__text"><span class="kicker">Celebrating with friends?</span><strong>Birthdays, hens and private parties</strong></span>
+        <span class="btn btn--small">Private parties <Icon name="arrow" /></span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .format {
+    display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start;
+    padding: clamp(20px, 4vw, 30px); border-radius: var(--radius-l);
+    background: var(--offwhite); border: 1.5px solid var(--line);
+  }
+  .format__icon {
+    display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); box-shadow: inset 0 0 0 4px var(--accent), inset 0 0 0 6px var(--offwhite);
+  }
+  .format__icon :global(svg) { width: 26px; height: 26px; }
+  .format .h-card { margin-bottom: 6px; }
+
+  .why { display: grid; gap: 24px; align-items: start; }
+  .why__list { font-size: 1.08rem; }
+  @media (min-width: 900px) { .why { grid-template-columns: 0.8fr 1.2fr; gap: 56px; } }
+</style>

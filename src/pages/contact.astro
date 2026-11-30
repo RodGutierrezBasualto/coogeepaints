@@ -3,10 +3,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import MailFormExtras from '../components/MailFormExtras.astro';
 import Icon from '../components/Icon.astro';
-import { page, settings } from '../components/helpers';
+import { bookLink, page, settings } from '../components/helpers';
+import { url } from '../lib/content';
 
 const c = page('contact');
 const s = settings();
+const book = bookLink();
 ---
 
 <BaseLayout title="Contact" section="contact" description={c.header.lead}>
@@ -24,10 +26,17 @@ const s = settings();
           <span class="way__icon"><Icon name="instagram" /></span>
           <span><span class="kicker">Instagram</span><strong>{s.instagramHandle}</strong><span class="sr-only"> (opens in a new tab)</span></span>
         </a>
-        <a class="way" href={s.eventbrite} target="_blank" rel="noopener" data-reveal style="--reveal-delay:160ms">
-          <span class="way__icon"><Icon name="ticket" /></span>
-          <span><span class="kicker">Book a class</span><strong>All dates on Eventbrite</strong><span class="sr-only"> (opens in a new tab)</span></span>
-        </a>
+        {book.external ? (
+          <a class="way" href={s.eventbrite} target="_blank" rel="noopener" data-reveal style="--reveal-delay:160ms">
+            <span class="way__icon"><Icon name="ticket" /></span>
+            <span><span class="kicker">Book a class</span><strong>All dates on Eventbrite</strong><span class="sr-only"> (opens in a new tab)</span></span>
+          </a>
+        ) : (
+          <a class="way" href={url('/events/')} data-reveal style="--reveal-delay:160ms">
+            <span class="way__icon"><Icon name="calendar" /></span>
+            <span><span class="kicker">Upcoming events</span><strong>New dates coming soon</strong></span>
+          </a>
+        )}
         <button type="button" class="btn btn--ghost btn--small" data-copy={s.email}><Icon name="copy" /><span data-copy-label>Copy email address</span></button>
       </div>
 

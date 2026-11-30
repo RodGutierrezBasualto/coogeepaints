@@ -4,7 +4,7 @@ import { cleanSession } from '../../../lib/validate';
 
 export const prerender = false;
 
-/** Saves one Tuesday class (new or edited). */
+/** Saves one event (new or edited). */
 export const POST: APIRoute = async ({ request }) => {
   const { item: input, originalSlug } = await request.json();
   const { item, errors } = await cleanSession(input ?? {});

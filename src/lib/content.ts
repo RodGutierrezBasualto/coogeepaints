@@ -3,12 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
-  AboutContent, CheersContent, ContactContent, GalleryItem, HomeContent, LittlePaintsContent, PrivateEventsContent,
-  Product, Session, Settings, TuesdaysContent,
+  AboutContent, CheersContent, ContactContent, CorporateContent, EventsContent, GalleryItem, HomeContent,
+  LittlePaintsContent, PrivateEventsContent, Product, Session, Settings, VenuesContent,
 } from '../data/types';
 import {
-  defaultAbout, defaultCheers, defaultContact, defaultHome, defaultLittlePaints, defaultPrivateEvents, defaultSettings,
-  defaultTuesdays,
+  defaultAbout, defaultCheers, defaultContact, defaultCorporate, defaultEvents, defaultHome, defaultLittlePaints,
+  defaultPrivateEvents, defaultSettings, defaultVenues,
 } from '../data/defaults';
 
 const CONTENT = path.resolve(process.cwd(), 'content');
@@ -36,17 +36,20 @@ export const pageDefaults = {
   settings: defaultSettings,
   home: defaultHome,
   about: defaultAbout,
-  tuesdays: defaultTuesdays,
+  events: defaultEvents,
+  'private-events': defaultPrivateEvents,
+  corporate: defaultCorporate,
+  venues: defaultVenues,
   cheers: defaultCheers,
   'little-paints': defaultLittlePaints,
-  'private-events': defaultPrivateEvents,
   contact: defaultContact,
 } as const;
 export type PageName = keyof typeof pageDefaults;
 
 type PageType<N extends PageName> = {
-  settings: Settings; home: HomeContent; about: AboutContent; tuesdays: TuesdaysContent; cheers: CheersContent;
-  'little-paints': LittlePaintsContent; 'private-events': PrivateEventsContent; contact: ContactContent;
+  settings: Settings; home: HomeContent; about: AboutContent; events: EventsContent;
+  'private-events': PrivateEventsContent; corporate: CorporateContent; venues: VenuesContent; cheers: CheersContent;
+  'little-paints': LittlePaintsContent; contact: ContactContent;
 }[N];
 
 export function getPage<N extends PageName>(name: N): PageType<N> {
@@ -71,7 +74,7 @@ export const getProducts = () => readJson<Product[]>('products', []).filter((p) 
 
 /** Site base path ("/" on the custom domain, "/coogeepaints/" on the GitHub Pages preview). */
 export const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-/** A site path with the base added: url('/tuesdays/') → '/coogeepaints/tuesdays/' on the preview. */
+/** A site path with the base added: url('/events/') → '/coogeepaints/events/' on the preview. */
 export const url = (p: string) => BASE + p.replace(/^\//, '');
 /** An uploaded image (file name in content/uploads/). */
 export const img = (file: string) => url(`uploads/${file}`);

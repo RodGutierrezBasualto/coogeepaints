@@ -10,7 +10,7 @@ const list = adminPages.map((p) => ({ def: p, todo: todoCount(getPageContent(p.n
 
 <AdminLayout title="Pages" active="pages">
   <div class="adm-head"><h1>Pages</h1></div>
-  <p class="adm-sub">The wording on each page of the website, and your settings. Classes, Cheers photos and the shop have their own tabs.</p>
+  <p class="adm-sub">The wording on each page of the website, and your settings. Events, Cheers photos and the shop have their own tabs.</p>
   <div class="page-list">
     {list.map(({ def, todo }) => (
       <a class="page-link" href={url(`/admin/pages/${def.name}/`)}>

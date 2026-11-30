@@ -12,14 +12,14 @@
     "type": "photo",
     "image": "class-2.webp",
     "imageAlt": "Friends laughing around a long table of canvases",
-    "caption": "Tuesday night at Cafe Rafaele",
+    "caption": "A night of painting with friends",
     "tag": "class"
   },
   {
     "id": "class-group",
     "type": "photo",
     "image": "class-3.webp",
-    "imageAlt": "A group painting and chatting at Cafe Rafaele",
+    "imageAlt": "A group painting and chatting around a long table",
     "caption": "Paint, sip, connect",
     "tag": "class"
   },
@@ -35,7 +35,7 @@
     "id": "class-focus",
     "type": "photo",
     "image": "class-5.webp",
-    "imageAlt": "A painter concentrating on her canvas",
+    "imageAlt": "A painter in a Coogee Paints apron smiling at her canvas",
     "caption": "Finding the flow",
     "tag": "class"
   }

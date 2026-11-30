@@ -1,7 +1,7 @@
 // Content model for Coogee Paints — shared by the public site and the admin.
 //
 // Collections live in content/<name>.json (edited in the admin):
-//   sessions.json   the Tuesday classes (upcoming ones are listed; past ones become the "past themes" wall)
+//   sessions.json   the events (upcoming ones are listed; past ones become the "past themes" wall)
 //   gallery.json    Cheers: photos and videos from classes and events
 //   products.json   Little Paints: paintings and prints for sale (can be empty: the page then shows "coming soon")
 // Pages and site settings live in content/<page>.json; anything missing falls back to src/data/defaults.ts.
@@ -9,7 +9,7 @@
 // Images are file names inside content/uploads/ (published at <base>/uploads/<file>), e.g. "painting-cactus.webp".
 // Render them with img() from src/lib/content.ts so the GitHub Pages base path is added.
 
-/** A Tuesday class (or a special one-off session). */
+/** A paint and sip event (a regular session or a special one-off), at any venue. */
 export interface Session {
   slug: string;
   /** The painting theme, e.g. "Tropical Toucan". */
@@ -20,8 +20,8 @@ export interface Session {
   doorsTime?: string;   // venue opens, e.g. "18:00"
   startTime: string;    // painting starts, e.g. "18:30"
   endTime?: string;     // e.g. "21:00"
-  venue: string;        // e.g. "Cafe Rafaele"
-  address?: string;     // e.g. "19 Havelock Avenue, Coogee NSW 2034"
+  venue: string;        // e.g. "The Pier"
+  address?: string;     // e.g. "1 Example Street, Coogee NSW 2034"
   /** Lowest ticket price in AUD, e.g. 45. */
   priceFrom?: number;
   /** The painting for this session (file in content/uploads/). */
@@ -77,14 +77,14 @@ export interface Settings {
   instagram: string;          // full URL
   instagramHandle: string;    // "@coogeepaints"
   eventbrite: string;         // organiser page URL
-  /** The usual Tuesday venue (each session can override). */
+  /** The venue new events start with in the admin (each event has its own venue on the site). */
   venue: { name: string; address: string; mapUrl: string };
   footerNote: string;
   seoDescription: string;
 }
 
 export interface HomeContent {
-  hero: { kicker: string; title: string; text: string };
+  hero: { kicker: string; title: string; text: string; photos: { image: string; imageAlt: string }[] };
   next: { heading: string; empty: string };
   menuHint: string;
   intro: { heading: string; text: string };
@@ -99,11 +99,11 @@ export interface AboutContent {
   signoff: string;
 }
 
-export interface TuesdaysContent {
+export interface EventsContent {
   header: { title: string; lead: string };
+  comingSoon: { heading: string; text: string };
   packages: { items: { name: string; price: string; text: string }[]; note: string };
   includes: { items: string[] };
-  times: { doors: string; painting: string; note: string };
   pastThemes: { heading: string; text: string };
   faq: { items: { q: string; a: string }[] };
 }
@@ -125,6 +125,24 @@ export interface PrivateEventsContent {
   occasions: { items: string[] };
   packages: { items: { name: string; price: string; guests: string; includes: string[] }[]; note: string };
   howItWorks: { items: { title: string; text: string }[] };
+  enquiry: { heading: string; text: string };
+}
+
+export interface CorporateContent {
+  header: { title: string; lead: string };
+  formats: { heading: string; items: { title: string; text: string }[] };
+  why: { heading: string; items: string[] };
+  howItWorks: { items: { title: string; text: string }[] };
+  enquiry: { heading: string; text: string; types: string[] };
+}
+
+export interface VenuesContent {
+  header: { title: string; lead: string };
+  intro: { text: string };
+  venueTypes: { items: string[] };
+  benefits: { heading: string; items: { title: string; text: string }[] };
+  howItWorks: { items: { title: string; text: string }[] };
+  partners: { heading: string; text: string };
   enquiry: { heading: string; text: string };
 }
 

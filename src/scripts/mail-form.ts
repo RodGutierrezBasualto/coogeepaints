@@ -1,7 +1,9 @@
-// Private Events enquiry and Contact forms. The site is static (GitHub Pages), so there's no server to post to: a
+// Enquiry forms (Private Events, Corporate & Teams, Venue Collaborations) and the Contact form. The site is static (GitHub Pages), so there's no server to post to: a
 // valid form opens the visitor's email app with a tidy, ready-to-send email to Tonya (mailto:). Nothing is sent or
 // stored anywhere else. Without JavaScript, the form's own action="mailto:…" is a plain fallback.
-//   <form data-mail-form="private|contact" data-to="email">, a [data-form-success] panel right after it.
+//   <form data-mail-form="private|enquiry|contact" data-to="email">, a [data-form-success] panel right after it.
+//   "enquiry" forms describe themselves: data-subject (e.g. "Corporate enquiry"), data-intro (the email's first line),
+//   data-summary (names of up to three fields for the subject line); every other filled-in field is listed by its label.
 //   Testing: add data-dry-run to the form to build the email without opening it (the link is left in data-mailto).
 
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -64,6 +66,39 @@ function buildPrivate(form: HTMLFormElement) {
       ['Number of guests', guests],
       ['Package', val(form, 'package')],
     ]),
+    '',
+    val(form, 'message'),
+    '',
+    lines([
+      ['Name', name],
+      ['Email', val(form, 'email')],
+      ['Phone', val(form, 'phone')],
+    ]),
+    '',
+    SIGN,
+  ];
+  return { subject, body: body.join('\n').replace(/\n{3,}/g, '\n\n') };
+}
+
+/** A field's label without "(optional)". */
+const labelOf = (form: HTMLFormElement, el: Field) =>
+  (form.querySelector(`label[for="${el.id}"]`)?.textContent ?? el.name).replace(/\(optional\)/i, '').trim();
+
+function buildEnquiry(form: HTMLFormElement) {
+  const name = val(form, 'name');
+  const own = new Set(['name', 'email', 'phone', 'message']);
+  const details: [string, string][] = [...form.querySelectorAll<Field>('input, select, textarea')]
+    .filter((el) => el.name && !own.has(el.name))
+    .map((el) => [labelOf(form, el), el.type === 'date' ? niceDate(el.value) : val(form, el.name)]);
+  const summary = (form.dataset.summary || '').split(',').map((n) => n.trim()).filter(Boolean)
+    .map((n) => (n === 'date' ? niceDate(val(form, n)) : val(form, n))).filter(Boolean).join(', ');
+  const subject = [form.dataset.subject || 'Enquiry', summary].filter(Boolean).join(': ');
+  const body = [
+    'Hi Tonya,',
+    '',
+    form.dataset.intro || '',
+    '',
+    lines(details),
     '',
     val(form, 'message'),
     '',
@@ -145,7 +180,8 @@ function setup(form: HTMLFormElement) {
       return;
     }
     if (status) { status.textContent = ''; delete status.dataset.state; }
-    const { subject, body } = form.dataset.mailForm === 'private' ? buildPrivate(form) : buildContact(form);
+    const kind = form.dataset.mailForm;
+    const { subject, body } = kind === 'private' ? buildPrivate(form) : kind === 'enquiry' ? buildEnquiry(form) : buildContact(form);
     const href = mailtoHref(form.dataset.to || '', subject, body);
     form.dataset.mailto = href;
     if (!form.hasAttribute('data-dry-run')) window.location.href = href;

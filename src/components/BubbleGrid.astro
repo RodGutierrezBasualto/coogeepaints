@@ -1,5 +1,5 @@
 ---
-// The six section bubbles: the site's menu. Plain links (works without JavaScript); each bubble floats on its own
+// The section bubbles: the site's menu. Plain links (works without JavaScript); each bubble floats on its own
 // rhythm. With `vt`, every bubble carries its section's view-transition name, so the tapped one grows into the next
 // page's header (the menu overlay sets the name on tap instead, see src/scripts/site.ts).
 import { SECTIONS, bubbleSrc, bubbleVt, type SectionKey } from './helpers';
@@ -15,7 +15,7 @@ interface Props {
 const { vt = false, current, wide = false, eager = false, class: cls } = Astro.props;
 // Different durations and phases so the bubbles never bob in step.
 const rhythm = [
-  [7.2, -1.1], [8.4, -4.2], [6.6, -2.7], [7.8, -5.9], [8.9, -0.4], [6.9, -3.6],
+  [7.2, -1.1], [8.4, -4.2], [6.6, -2.7], [7.8, -5.9], [8.9, -0.4], [6.9, -3.6], [8.1, -2.2], [7.5, -6.4], [6.8, -4.9],
 ];
 ---
 

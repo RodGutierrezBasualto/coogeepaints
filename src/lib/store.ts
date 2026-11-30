@@ -1,5 +1,5 @@
 /**
- * The admin's content store: Tuesday classes, Cheers gallery, Little Paints products, page wording, settings and
+ * The admin's content store: events, Cheers gallery, Little Paints products, page wording, settings and
  * the registry of files uploaded through the admin.
  *
  * The public pages don't use this (they read content/ at build time through content.ts). The admin runs on
@@ -169,7 +169,7 @@ const filesOf = (v: unknown) => {
   return out;
 };
 
-/* ---------- Tuesday classes ---------- */
+/* ---------- Events ---------- */
 const shortDate = (iso: string) => new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${iso}T00:00:00Z`));
 
 export const saveSession = (item: Session, originalSlug?: string) =>
@@ -339,14 +339,8 @@ export function failure(err: unknown) {
 export function addDays(iso: string, days: number) {
   return new Date(Date.parse(`${iso}T12:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
 }
-/** The first Tuesday after a date. */
-export function nextTuesdayAfter(iso: string) {
-  const day = new Date(`${iso}T12:00:00Z`).getUTCDay(); // 0 Sunday … 2 Tuesday
-  return addDays(iso, ((2 - day + 7) % 7) || 7);
-}
-/** Where a new class most likely goes: the first Tuesday after every class already planned (and not in the past). */
+/** A starting date for a new event (Tonya changes it): a week after the last one planned, or a week from today. */
 export function suggestedNextDate(sessions: Session[], today: string) {
   const latest = sessions.reduce((max, s) => (s.date > max ? s.date : max), '');
-  const yesterday = addDays(today, -1);
-  return nextTuesdayAfter(latest > yesterday ? latest : yesterday);
+  return addDays(latest > today ? latest : today, 7);
 }

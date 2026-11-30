@@ -4,12 +4,13 @@
 import BubbleGrid from './BubbleGrid.astro';
 import Icon from './Icon.astro';
 import { url } from '../lib/content';
-import { bookUrl, page, settings, type SectionKey } from './helpers';
+import { bookLink, page, settings, type SectionKey } from './helpers';
 
 interface Props { current?: SectionKey }
 const { current } = Astro.props;
 const s = settings();
 const hint = page('home').menuHint;
+const book = bookLink();
 ---
 
 <dialog class="menu" aria-label="Menu" data-menu>
@@ -29,9 +30,13 @@ const hint = page('home').menuHint;
       </nav>
     </div>
     <div class="menu__foot">
-      <a class="btn" href={bookUrl()} target="_blank" rel="noopener">
-        <Icon name="ticket" />Book a class<span class="sr-only"> (opens Eventbrite in a new tab)</span>
-      </a>
+      {book.external ? (
+        <a class="btn" href={book.href} target="_blank" rel="noopener">
+          <Icon name="ticket" />Book a class<span class="sr-only"> (opens Eventbrite in a new tab)</span>
+        </a>
+      ) : (
+        <a class="btn" href={book.href}><Icon name="calendar" />Upcoming events</a>
+      )}
       <a class="icon-btn" href={s.instagram} target="_blank" rel="noopener" aria-label={`${s.instagramHandle} on Instagram (opens in a new tab)`}>
         <Icon name="instagram" />
       </a>

@@ -37,7 +37,7 @@ async function checkFiles(names: string[], errors: string[], what = 'A photo') {
   if (bad.length || wanted.some((n) => UPLOAD_NAME.test(n) && !found.has(n))) errors.push(`${what} couldn’t be found. Please choose it again.`);
 }
 
-/* ---------- Tuesday classes ---------- */
+/* ---------- Events ---------- */
 export async function cleanSession(input: Input): Promise<{ item: Session; errors: string[] }> {
   const errors: string[] = [];
   const draft = bool(input.draft);
@@ -66,7 +66,7 @@ export async function cleanSession(input: Input): Promise<{ item: Session; error
   if ((item.doorsTime && !isTime(item.doorsTime)) || (item.endTime && !isTime(item.endTime))) errors.push('Please check the times.');
   if (item.endTime && isTime(item.startTime) && item.endTime <= item.startTime) errors.push('The finish time needs to be after the start time.');
   if (item.doorsTime && isTime(item.startTime) && item.doorsTime > item.startTime) errors.push('Doors open needs to be before (or the same as) the painting start time.');
-  if (!item.venue) errors.push('Please add the venue (e.g. Cafe Rafaele).');
+  if (!item.venue) errors.push('Please add the venue (e.g. The Pier).');
   if (Number.isNaN(p)) errors.push('The price should be a number, like 45.');
   if (item.bookingUrl && !isWebAddress(item.bookingUrl)) errors.push(`Booking link: ${LINK_HINT}`);
   if (!item.image && !draft) errors.push('Please add the painting photo (or save it as a draft for now).');
