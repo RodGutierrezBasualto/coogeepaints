@@ -4,7 +4,7 @@
     python3 tools/brand_assets.py
 
 Writes into public/brand/ (built-in, not editable in the admin) and content/uploads/ (seed photos the admin manages):
-  bubbles/*.png        the six menu bubbles, cut out of their white squares (Contact is drawn here, in the same style)
+  bubbles/*.png        the menu bubbles, cut out of their white squares
   logo-*.png           logos made transparent (green on clear, plus cream versions for dark backgrounds)
   hands/*.png          the "cheers" illustration split into its arms (same canvas, stack them) for animation
   content/uploads/     painting crops from the Eventbrite theme cards, class photos, Tonya's portrait
@@ -15,7 +15,7 @@ import pathlib
 import re
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BRAND_IN = ROOT
@@ -26,8 +26,6 @@ for d in (OUT / 'bubbles', OUT / 'hands', UP):
 
 GREEN = (0, 57, 52)        # #003934
 CREAM = (242, 235, 224)    # #F2EBE0
-OFFWHITE = (252, 250, 247) # #FCFAF7
-SAGE = (191, 214, 210)     # #BFD6D2
 
 
 def save_png(im, path, size=None):
@@ -66,50 +64,10 @@ BUBBLES = {
     'tuesdays': 'Brand Guidelines Coogee Paints-14.png',
     'little-paints': 'Brand Guidelines Coogee Paints-15.png',
     'private-events': 'Brand Guidelines Coogee Paints-16.png',
-}
-
-
-KHAKI = (188, 186, 162)    # #BCBAA2
-
-
-def script_bubble(lines, disc, ink, ring, swash_y=None, size=1400):
-    """A bubble in the family style: coloured disc, inner ring, script lettering (+ an optional brush swash).
-    lines: [(text, size as a share of the width, centre y as a share of the width), ...].
-    Lettering: Cookie (SIL Open Font License), the closest free match to the bubbles' hand lettering."""
-    S = 2
-    W = size * S
-    im = Image.new('RGBA', (W, W), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.ellipse((0, 0, W - 1, W - 1), fill=disc + (255,))
-    ring_w = int(W * 0.028)
-    inset = int(W * 0.035)
-    d.ellipse((inset, inset, W - inset, W - inset), outline=ring + (255,), width=ring_w)
-    font_path = str(ROOT / 'source' / 'fonts' / 'Cookie-Regular.ttf')
-
-    for text, fs, cy in lines:
-        f = ImageFont.truetype(font_path, int(W * fs))
-        stroke = int(W * (0.0018 if fs > 0.2 else 0.0012))
-        bb = d.textbbox((0, 0), text, font=f, stroke_width=stroke)
-        x = (W - (bb[2] - bb[0])) / 2 - bb[0]
-        y = W * cy - (bb[3] - bb[1]) / 2 - bb[1]
-        d.text((x, y), text, font=f, fill=ink + (255,), stroke_width=stroke, stroke_fill=ink + (255,))
-    if swash_y is not None:
-        # a round-ended brush curve, thicker in the middle
-        pts = [(W * (0.31 + 0.38 * t), W * (swash_y - 0.045 * np.sin(np.pi * t) + 0.01 * t)) for t in np.linspace(0, 1, 60)]
-        for i in range(len(pts) - 1):
-            w = W * (0.006 + 0.011 * np.sin(np.pi * i / (len(pts) - 1)))
-            r = w / 2
-            d.line([pts[i], pts[i + 1]], fill=ink + (255,), width=int(w))
-            d.ellipse((pts[i][0] - r, pts[i][1] - r, pts[i][0] + r, pts[i][1] + r), fill=ink + (255,))
-    return im.resize((size, size), Image.LANCZOS)
-
-
-# Bubbles drawn here, in the same style as Tonya's (she has no lettered versions of these yet).
-DRAWN_BUBBLES = {
-    'contact': dict(lines=[('Contact', 0.31, 0.42), ('say hello!', 0.15, 0.70)], disc=SAGE, ink=GREEN, ring=OFFWHITE, swash_y=0.585),
-    'events': dict(lines=[('Upcoming', 0.235, 0.385), ('Events', 0.30, 0.60)], disc=GREEN, ink=CREAM, ring=CREAM, swash_y=0.775),
-    'corporate': dict(lines=[('Corporate', 0.235, 0.43), ('& teams', 0.15, 0.70)], disc=KHAKI, ink=GREEN, ring=OFFWHITE, swash_y=0.585),
-    'venues': dict(lines=[('Venues', 0.31, 0.42), ("let's collaborate!", 0.115, 0.70)], disc=CREAM, ink=GREEN, ring=GREEN, swash_y=0.585),
+    'events': 'WhatsApp Image 2026-12-02 at 12.44.34 PM.jpeg',
+    'contact': 'WhatsApp Image 2026-12-02 at 12.44.34 PM (1).jpeg',
+    'corporate': 'WhatsApp Image 2026-12-02 at 12.44.35 PM.jpeg',
+    'venues': 'WhatsApp Image 2026-12-02 at 12.44.35 PM (1).jpeg',
 }
 
 
@@ -244,8 +202,6 @@ def slug(s):
 def main():
     for name, f in BUBBLES.items():
         save_png(cut_circle(BRAND_IN / f), OUT / 'bubbles' / f'{name}.png', 900)
-    for name, spec in DRAWN_BUBBLES.items():
-        save_png(script_bubble(**spec), OUT / 'bubbles' / f'{name}.png', 900)
 
     for name, f in LOGOS.items():
         lg = transparent_logo(BRAND_IN / f)
