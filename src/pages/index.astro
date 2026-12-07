@@ -17,6 +17,8 @@ const events = page('events');
 const inHero = new Set(home.hero.photos.map((p) => p.image));
 const gallery = clean(getGallery()).filter((g) => g.type === 'photo');
 const photos = [...gallery.filter((g) => !inHero.has(g.image)), ...gallery.filter((g) => inHero.has(g.image))].slice(0, 2);
+// Keep small words with the word after them, so the title breaks as "Paint and sip / in the heart of Coogee".
+const heroTitle = home.hero.title.replace(/\b(a|an|and|at|by|in|of|on|the|to|with) /gi, '$1\u00a0');
 const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => eventLd(x, Astro.site))];
 ---
 
@@ -27,7 +29,7 @@ const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => event
       <div class="hero__head">
         <img class="hero__logo" src={url('img/logo-primary.webp')} width="560" height="369" alt="Coogee Paints" fetchpriority="high" data-home-logo />
         <p class="kicker">{home.hero.kicker}</p>
-        <h1 class="hero__title">{home.hero.title}</h1>
+        <h1 class="hero__title">{heroTitle}</h1>
       </div>
       <div class="hero__art">
         <HeroPhotos photos={home.hero.photos} />
@@ -70,7 +72,7 @@ const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => event
   <section id="bubbles" class="section home-bubbles" aria-labelledby="bubbles-title">
     <div class="wrap">
       <div class="section-head section-head--center">
-        <h2 id="bubbles-title" class="script home-bubbles__hint">{home.menuHint || 'Explore'}</h2>
+        <h2 id="bubbles-title" class="h-section">{home.menuHint || 'Explore'}</h2>
       </div>
       <nav aria-label="Main">
         <BubbleGrid vt wide />
@@ -112,7 +114,7 @@ const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => event
   .hero__head { grid-area: head; display: grid; justify-items: center; text-align: center; gap: 12px; }
   .hero__logo { width: min(62vw, 300px); }
   .hero__head .kicker { color: var(--muted); }
-  .hero__title { font-size: clamp(1.7rem, 7vw, 3.1rem); text-transform: uppercase; letter-spacing: 0.03em; max-width: 16ch; }
+  .hero__title { font-size: clamp(1.7rem, 7vw, 3.1rem); text-transform: uppercase; letter-spacing: 0.03em; max-width: 14em; }
   .hero__art { grid-area: art; padding: 9px; }
   .hero__text { grid-area: text; display: grid; gap: 22px; justify-items: center; text-align: center; padding-top: 6px; }
   .hero__text .lead { max-width: 34rem; }
@@ -141,7 +143,6 @@ const jsonLd = [businessLd(Astro.site), ...sessions.slice(0, 6).map((x) => event
   }
 
   .home-bubbles { background: radial-gradient(120% 80% at 50% 0%, var(--cream) 0%, var(--offwhite) 70%); }
-  .home-bubbles__hint { font-size: clamp(2.6rem, 10vw, 4rem); color: var(--green); }
 
   .intro__grid { display: grid; gap: 40px; align-items: center; }
   .intro__text .h-section { max-width: 14ch; }

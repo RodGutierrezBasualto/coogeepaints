@@ -1,7 +1,7 @@
 /* Coogee Paints: public site styles. Mobile first; brand palette and type from Tonya's brand guide.
-   Type: hand-lettered bubbles/logos for big titles, Cookie as the script stand-in (sparingly), Avenir Next Condensed
-   for subheadings/UI and American Typewriter for body text — both used from the device when installed (iPhone, Mac),
-   otherwise Barlow Condensed and Courier Prime are downloaded. */
+   Type: hand-lettered bubbles/logos for big titles, Cookie for section titles (stand-in for Epicursive Script), Avenir
+   Next Condensed for subheadings/UI and American Typewriter for body text — both used from the device when installed
+   (iPhone, Mac), otherwise Barlow Condensed and Courier Prime are downloaded. */
 
 /* ---------- Fonts ---------- */
 @font-face {
@@ -161,9 +161,8 @@ figure { margin: 0; }
 }
 .script { font-family: var(--font-script); font-weight: 400; letter-spacing: 0; line-height: 1; }
 .h-section {
-  font-size: clamp(1.9rem, 6.4vw, 3rem);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font: 400 clamp(2.6rem, 10vw, 4rem)/1 var(--font-script);
+  letter-spacing: 0;
 }
 .h-card { font-size: clamp(1.45rem, 4.6vw, 1.9rem); }
 .lead { font-size: clamp(1.02rem, 2.6vw, 1.18rem); line-height: 1.7; }
