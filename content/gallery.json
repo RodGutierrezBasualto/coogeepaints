@@ -1,5 +1,142 @@
 [
   {
+    "id": "paint-night-01",
+    "type": "photo",
+    "image": "paint-night-01.webp",
+    "imageAlt": "The whole group holding up their finished paintings",
+    "caption": "The whole crew",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-02",
+    "type": "photo",
+    "image": "paint-night-02.webp",
+    "imageAlt": "A smiling guest in a Coogee Paints apron painting at her easel",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-03",
+    "type": "photo",
+    "image": "paint-night-03.webp",
+    "imageAlt": "Helping a table of guests with their paintings",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-04",
+    "type": "photo",
+    "image": "paint-night-04.webp",
+    "imageAlt": "Two smiling guests showing their finished paintings",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-05",
+    "type": "photo",
+    "image": "paint-night-05.webp",
+    "imageAlt": "A place setting with a mini easel, a name canvas and a paint palette",
+    "caption": "A seat with your name on it",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-06",
+    "type": "photo",
+    "image": "paint-night-06.webp",
+    "imageAlt": "The room set up before guests arrive, with a name canvas at each place",
+    "caption": "All set up",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-07",
+    "type": "photo",
+    "image": "paint-night-07.webp",
+    "imageAlt": "A guest in a green apron concentrating on his painting",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-08",
+    "type": "photo",
+    "image": "paint-night-08.webp",
+    "imageAlt": "Laughing with guests over their paintings at a long table",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-09",
+    "type": "photo",
+    "image": "paint-night-09.webp",
+    "imageAlt": "Two guests showing off their bright paintings",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-10",
+    "type": "photo",
+    "image": "paint-night-10.webp",
+    "imageAlt": "A guest starting their painting, with the reference card beside it",
+    "caption": "First brushstrokes",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-11",
+    "type": "photo",
+    "image": "paint-night-11.webp",
+    "imageAlt": "Two guests proudly holding up their colourful paintings",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-12",
+    "type": "photo",
+    "image": "paint-night-12.webp",
+    "imageAlt": "Showing a guest the next step at her easel",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-13",
+    "type": "photo",
+    "image": "paint-night-13.webp",
+    "imageAlt": "Two guests in green aprons laughing over their canvases",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-14",
+    "type": "photo",
+    "image": "paint-night-14.webp",
+    "imageAlt": "Two guests smiling with their finished paintings",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-15",
+    "type": "photo",
+    "image": "paint-night-15.webp",
+    "imageAlt": "Two guests in green aprons holding up their finished paintings",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-16",
+    "type": "photo",
+    "image": "paint-night-16.webp",
+    "imageAlt": "Three guests posing with their finished paintings",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-17",
+    "type": "photo",
+    "image": "paint-night-17.webp",
+    "imageAlt": "Leaning in to help a guest with her painting",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-18",
+    "type": "photo",
+    "image": "paint-night-18.webp",
+    "imageAlt": "Two guests holding up their paintings, one making a peace sign",
+    "tag": "class"
+  },
+  {
+    "id": "paint-night-19",
+    "type": "photo",
+    "image": "paint-night-19.webp",
+    "imageAlt": "Two guests laughing as they hold up their finished paintings",
+    "tag": "class"
+  },
+  {
     "id": "class-tonya-teaching",
     "type": "photo",
     "image": "class-6.webp",

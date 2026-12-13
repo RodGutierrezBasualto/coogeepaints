@@ -21,7 +21,7 @@ export const adminPages: PageDef[] = [
       {
         title: 'Welcome', intro: 'Beside the photos at the top of the page.',
         fields: [
-          { type: 'text', path: 'hero.kicker', label: 'Small line above the title', placeholder: 'e.g. Paint · Sip · Connect' },
+          { type: 'text', path: 'hero.kicker', label: 'Small line above the logo', placeholder: 'e.g. Paint · Sip · Connect' },
           { type: 'text', path: 'hero.title', label: 'Big title' },
           { type: 'textarea', path: 'hero.text', label: 'Welcome text' },
         ],
